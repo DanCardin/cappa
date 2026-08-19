@@ -6,6 +6,7 @@ import functools
 import inspect
 import sys
 from collections.abc import Callable
+from functools import cached_property
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -380,6 +381,60 @@ class FinalCommand(Command[T]):
                 isinstance(arg, FinalArg) and not arg.short and not arg.long
             ) or isinstance(arg, FinalSubcommand):
                 yield arg
+
+    @cached_property
+    def _parse_maps(
+        self,
+    ) -> tuple[
+        dict[str, list[FinalArg[Any]]],
+        dict[str, FinalArg[Any]],
+        frozenset[str],
+        list[FinalArg[Any] | FinalSubcommand],
+        frozenset[str],
+    ]:
+        from cappa.arg import _META_ACTIONS  # pyright: ignore[reportPrivateUsage]
+
+        arguments_by_field_name: dict[str, list[FinalArg[Any]]] = {}
+        arguments_by_value_name: dict[str, FinalArg[Any]] = {}
+        propagated_options: set[str] = set()
+        unique_field_names: set[str] = set()
+        native_field_names: set[str] = set()
+
+        for arg in self.options:
+            field_name = arg.field_name
+            if arg.action not in _META_ACTIONS:
+                unique_field_names.add(field_name)
+            native_field_names.add(field_name)
+            arguments_by_field_name.setdefault(field_name, []).append(arg)
+            for opts in (arg.short, arg.long):
+                if not opts:
+                    continue
+                for key in opts:
+                    if key in arguments_by_value_name:
+                        raise ValueError(f"Conflicting option string: {key}")
+                    arguments_by_value_name[key] = arg
+
+        for arg in self.propagated_arguments:
+            field_name = arg.field_name
+            if field_name in native_field_names:
+                continue
+            propagated_options.add(field_name)
+            arguments_by_field_name.setdefault(field_name, []).append(arg)
+            for opts in (arg.short, arg.long):
+                if not opts:
+                    continue
+                for key in opts:
+                    if key in arguments_by_value_name:
+                        raise ValueError(f"Conflicting option string: {key}")
+                    arguments_by_value_name[key] = arg
+
+        return (
+            arguments_by_field_name,
+            arguments_by_value_name,
+            frozenset(propagated_options),
+            list(self.positional_arguments),
+            frozenset(unique_field_names),
+        )
 
     def add_meta_actions(
         self,

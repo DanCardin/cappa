@@ -172,7 +172,7 @@ class ParseContext:
     missing_options: set[str]
     arguments_by_field_name: dict[str, list[FinalArg[Any]]]
     arguments_by_value_name: dict[str, FinalArg[Any]]
-    propagated_options: set[str]
+    propagated_options: frozenset[str]
     parent_context: ParseContext | None = None
     exclusive_args: dict[str, FinalArg[Any]] = dataclasses.field(
         default_factory=lambda: {}
@@ -186,53 +186,15 @@ class ParseContext:
         command: FinalCommand[Any],
         parent_context: ParseContext | None = None,
     ) -> ParseContext:
-        arguments_by_field_name: dict[str, list[FinalArg[Any]]] = {}
-        arguments_by_value_name: dict[str, FinalArg[Any]] = {}
-        propagated_options: set[str] = set()
-        unique_field_names: set[str] = set()
-
-        def add_option_names(arg: FinalArg[Any]):
-            for opts in (arg.short, arg.long):
-                if not opts:
-                    continue
-
-                for key in opts:
-                    if key in arguments_by_value_name:
-                        raise ValueError(f"Conflicting option string: {key}")
-
-                    arguments_by_value_name[key] = arg
-
-        native_command_field_names: set[str] = set()
-        for arg in command.options:
-            field_name = arg.field_name
-
-            if arg.action not in ArgAction.meta_actions():
-                unique_field_names.add(field_name)
-
-            native_command_field_names.add(field_name)
-            arguments_by_field_name.setdefault(field_name, []).append(arg)
-            add_option_names(arg)
-
-        for arg in command.propagated_arguments:
-            field_name = arg.field_name
-
-            if field_name in native_command_field_names:
-                continue
-
-            propagated_options.add(field_name)
-            arguments_by_field_name.setdefault(field_name, []).append(arg)
-            add_option_names(arg)
-
-        arguments = deque(command.positional_arguments)
-
+        abfn, abvn, prop_opts, pos_args, unique_fns = command._parse_maps  # pyright: ignore[reportPrivateUsage]
         return cls(
             command=command,
             parent_context=parent_context,
-            arguments_by_field_name=arguments_by_field_name,
-            arguments_by_value_name=arguments_by_value_name,
-            propagated_options=propagated_options,
-            arguments=arguments,
-            missing_options=unique_field_names,
+            arguments_by_field_name=abfn,
+            arguments_by_value_name=abvn,
+            propagated_options=prop_opts,
+            arguments=deque(pos_args),
+            missing_options=set(unique_fns),
         )
 
     @cached_property
