@@ -23,7 +23,6 @@ from cappa.arg import (
 )
 from cappa.command import Alias, Command, FinalCommand
 from cappa.completion.types import Completion, FileCompletion
-from cappa.help import format_args, format_subcommand_names
 from cappa.invoke.base import fulfill_deps
 from cappa.output import Exit, HelpExit, Output
 from cappa.subcommand import FinalSubcommand
@@ -442,6 +441,8 @@ def parse_option(
         }
 
         if parse_state.provide_completions:
+            from cappa.help.rich import format_args
+
             options: list[Completion] = []
             for name, option in possible_options.items():
                 rendered_help = str(
@@ -509,6 +510,8 @@ def consume_subcommand(
         if not arg.required:
             return
 
+        from cappa.help.rich import format_subcommand_names
+
         raise BadArgumentError(
             f"A command is required: {{{format_subcommand_names(arg.names())}}}",
             value="",
@@ -524,6 +527,8 @@ def consume_subcommand(
             name for name in arg.all_visible_names() if name.startswith(value.raw)
         ]
         if possible_values:
+            from cappa.help.rich import format_subcommand_names
+
             message += f" (Did you mean: {format_subcommand_names(possible_values)})"
 
         raise BadArgumentError(

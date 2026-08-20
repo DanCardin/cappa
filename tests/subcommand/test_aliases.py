@@ -6,7 +6,8 @@ from typing import Any, Union
 import pytest
 
 import cappa
-from cappa.help import HelpFormatter, format_subcommand
+from cappa.help import HelpFormatter
+from cappa.help.rich import format_subcommand
 from cappa.subcommand import FinalSubcommand
 from tests.utils import Backend, backends, parse, parse_completion
 
