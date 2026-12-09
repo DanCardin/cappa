@@ -1,7 +1,9 @@
+from typing import TYPE_CHECKING
+
 from cappa.base import collect, command, invoke, invoke_async, parse, parse_async
 from cappa.command import Alias, Command, FinalCommand
 from cappa.completion.types import Completion
-from cappa.default import Confirm, Default, Env, Prompt, ValueFrom
+from cappa.default import Default, Env, ValueFrom
 from cappa.file_io import FileMode
 from cappa.help import HelpFormattable, HelpFormatter
 from cappa.invoke.types import Dep, Self
@@ -19,6 +21,29 @@ from cappa.destructure import Destructured
 # isort: split
 from cappa import argparse
 from cappa.parser import backend
+
+if TYPE_CHECKING:
+    from cappa.inputs import Confirm as Confirm
+    from cappa.inputs import Prompt as Prompt
+
+# `Prompt` and `Confirm` subclass `rich.prompt` types, so are imported on first access
+# to avoid importing rich as a side effect of `import cappa`.
+_LAZY_IMPORTS = {
+    "Prompt": ("cappa.inputs", "Prompt"),
+    "Confirm": ("cappa.inputs", "Confirm"),
+}
+
+
+def __getattr__(name: str) -> object:
+    if name in _LAZY_IMPORTS:
+        import importlib
+
+        module_name, attr = _LAZY_IMPORTS[name]
+        value = getattr(importlib.import_module(module_name), attr)
+        globals()[name] = value
+        return value
+    raise AttributeError(f"module 'cappa' has no attribute {name!r}")
+
 
 __all__ = [
     "Alias",

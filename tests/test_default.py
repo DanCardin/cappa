@@ -1,4 +1,5 @@
-from cappa.default import Confirm, Default, Env, Prompt, ValueFrom
+from cappa.default import Default, Env, ValueFrom
+from cappa.inputs import Confirm, Prompt
 from cappa.type_view import Empty
 
 

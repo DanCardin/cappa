@@ -12,7 +12,8 @@ import cappa
 from cappa.command import FinalCommand
 from cappa.default import Default
 from cappa.help import ArgGroup, HelpFormatter
-from cappa.output import Displayable, theme
+from cappa.output import Displayable
+from cappa.themes import default_theme
 from cappa.type_view import Empty
 
 try:
@@ -80,7 +81,7 @@ def render_to_terminal(command: cappa.FinalCommand[Any], terminal_width: int):
 
     console = Console(
         record=True,
-        theme=theme,
+        theme=default_theme,
         file=io.StringIO(),
         soft_wrap=True,
         width=terminal_width,

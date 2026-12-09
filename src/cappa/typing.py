@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import enum
+import sys
 from dataclasses import dataclass
 from typing import Any, Protocol, TypeVar
 
@@ -33,10 +34,22 @@ __all__ = [
     "assert_type",
     "detect_choices",
     "find_annotations",
+    "lazy_isinstance",
 ]
 
 
 T = TypeVar("T")
+
+
+def lazy_isinstance(obj: object, qualified_name: str) -> bool:
+    """Check `isinstance` against a class by dotted name, without importing its module.
+
+    If the module has not already been imported, `obj` cannot be an instance of
+    one of its classes, so this returns `False` rather than paying for the import.
+    """
+    module_name, _, class_name = qualified_name.rpartition(".")
+    module = sys.modules.get(module_name)
+    return module is not None and isinstance(obj, getattr(module, class_name))
 
 
 def find_annotations(type_view: TypeView[Any], kind: type[T]) -> list[T]:
