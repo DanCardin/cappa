@@ -122,3 +122,26 @@ def test_output_theme_none_does_not_create_consoles():
 
     assert output._output_console is None  # pyright: ignore[reportPrivateUsage]
     assert output._error_console is None  # pyright: ignore[reportPrivateUsage]
+
+
+def test_default_help_does_not_import_markdown():
+    output = run_python("""
+        import sys
+        from dataclasses import dataclass
+
+        import cappa
+
+        @cappa.command(help="Some help.", description="A plain description.")
+        @dataclass
+        class Args:
+            foo: int = 1
+            \"\"\"The `--foo` option.\"\"\"
+
+        try:
+            cappa.parse(Args, argv=["--help"])
+        except cappa.Exit:
+            pass
+
+        print(any(m in sys.modules for m in ("rich.markdown", "markdown_it", "pygments")))
+    """)
+    assert output.splitlines()[-1] == "False"

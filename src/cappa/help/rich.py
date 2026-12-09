@@ -1,43 +1,91 @@
 from __future__ import annotations
 
+import re
 import typing
 from collections.abc import Iterable
 from typing import Any, Sequence, cast
 
 from rich.console import Console, NewLine
-from rich.markdown import Markdown
 from rich.padding import Padding
 from rich.table import Table
 from rich.text import Text
-from typing_extensions import TypeAlias
+from typing_extensions import TypeAlias, TypeIs
 
 from cappa.arg import Arg, ArgAction, FinalArg
 from cappa.help.base import ArgGroup, FieldGroup, HelpFormattable, HelpFormatter
 from cappa.subcommand import FinalSubcommand
+from cappa.typing import lazy_isinstance
 
 if typing.TYPE_CHECKING:
+    from rich.markdown import Markdown
+
     from cappa.command import FinalCommand
     from cappa.output import Displayable
 
-TextComponent = typing.Union[Text, Markdown, str]
+TextComponent = typing.Union[Text, "Markdown", str]
 ArgFormat: TypeAlias = typing.Union[
     TextComponent,
     typing.Callable[[Arg[Any]], typing.Union[TextComponent, None]],
 ]
 ArgFormats: TypeAlias = typing.Sequence[ArgFormat]
 
-_default_arg_format: tuple[Markdown, Markdown, Markdown] | None = None
+# Text containing none of these renders identically as plain `Text`, which lets
+# us avoid importing `rich.markdown` (and markdown_it/pygments) for `--help`.
+_MARKDOWN_SYNTAX = re.compile(
+    r"[\\`*_\[\]<>#~|&!]|[^\S ]|  |\A\s|\s\Z|^\s*(?:[-+=]|\d+[.)])", re.MULTILINE
+)
+
+# Simple inline code, such as the `--completion generate` in builtin help, is common
+# enough that we render it ourselves, with the same style `Markdown` would use.
+_CODE_SPAN = re.compile(r"`([\w\-./:=,]+(?: [\w\-./:=,]+)*)`")
 
 
-def _get_default_arg_format() -> tuple[Markdown, Markdown, Markdown]:
-    global _default_arg_format
-    if _default_arg_format is None:
-        _default_arg_format = (
-            Markdown("{help}"),
-            Markdown("{choices}"),
-            Markdown("{default}", style="dim italic"),
-        )
-    return _default_arg_format
+def _code_span_text(text: str) -> Text | None:
+    """Render `text` as `Text` if its only markdown is simple inline code, else `None`."""
+    parts = _CODE_SPAN.split(text)
+    if len(parts) == 1 or _MARKDOWN_SYNTAX.search("x".join(parts[::2])):
+        return None
+
+    return Text.assemble(
+        *((part, "markdown.code" if i % 2 else "") for i, part in enumerate(parts))
+    )
+
+
+def text_or_markdown(
+    text: str, *, style: str = "", bold: bool = False
+) -> Text | Markdown:
+    """Produce a `Text`, unless `text` has markdown syntax, in which case a `Markdown`."""
+    if not style and not bold:
+        code_text = _code_span_text(text)
+        if code_text is not None:
+            return code_text
+
+    if _MARKDOWN_SYNTAX.search(text):
+        from rich.markdown import Markdown
+
+        return Markdown(f"**{text}**" if bold else text, style=style or "none")
+
+    plain_style = f"bold {style}".strip() if bold else style
+    return Text(text, style=plain_style)
+
+
+def _default_arg_segments(
+    help_formatter: HelpFormattable, arg: FinalArg[Any]
+) -> list[TextComponent]:
+    default = arg.show_default.format_default(
+        arg.default, help_formatter.default_format
+    )
+
+    choices = ""
+    if arg.choices:
+        choices = "Valid options: " + ", ".join(arg.choices) + "."
+
+    segments = (
+        text_or_markdown(arg.help or ""),
+        text_or_markdown(choices),
+        text_or_markdown(default, style="dim italic"),
+    )
+    return [s for s, raw in zip(segments, (arg.help, choices, default)) if raw]
 
 
 def format_arg_name(item: FieldGroup, delimiter: str, *, n: int = 0) -> str:
@@ -108,17 +156,21 @@ def render_formatter_long(
 
     if command.help:
         lines.append(NewLine())
-        lines.append(Padding(Markdown(f"**{command.help}**"), formatter.left_padding))
+        lines.append(
+            Padding(text_or_markdown(command.help, bold=True), formatter.left_padding)
+        )
     if command.description:
         lines.append(NewLine())
-        lines.append(Padding(Markdown(command.description), formatter.left_padding))
+        lines.append(
+            Padding(text_or_markdown(command.description), formatter.left_padding)
+        )
 
     console = Console()
     lines.extend(add_long_args(console, formatter, arg_groups))
 
     if command.epilog:
         lines.append(NewLine())
-        lines.append(Padding(Markdown(command.epilog), formatter.left_padding))
+        lines.append(Padding(text_or_markdown(command.epilog), formatter.left_padding))
 
     return lines
 
@@ -169,7 +221,8 @@ def format_args(
     for arg in args:
         unknown_arg_format = help_formatter.arg_format
         if unknown_arg_format is None:
-            unknown_arg_format = _get_default_arg_format()
+            segments.extend(_default_arg_segments(help_formatter, arg))
+            continue
 
         if isinstance(unknown_arg_format, Iterable) and not isinstance(
             unknown_arg_format, str
@@ -216,7 +269,7 @@ def _markdown_to_text(console: Console, renderables: Sequence[TextComponent]) ->
 
     result = Text()
     for renderable in renderables:
-        if isinstance(renderable, Markdown):
+        if _is_markdown(renderable):
             renderable_result = Text()
             for segment in render_console.render(renderable, render_options):
                 text = segment.text
@@ -239,6 +292,10 @@ def _markdown_to_text(console: Console, renderables: Sequence[TextComponent]) ->
     return result
 
 
+def _is_markdown(c: object) -> TypeIs[Markdown]:
+    return lazy_isinstance(c, "rich.markdown.Markdown")
+
+
 def _append_to_text(text: Text, component: Text) -> None:
     if text:
         text.append("\n" if "\n" in text.plain else " ")
@@ -249,7 +306,7 @@ def _get_text_component_text(c: TextComponent) -> str:
     if isinstance(c, Text):
         return c.plain
 
-    if isinstance(c, Markdown):
+    if _is_markdown(c):
         return c.markup
 
     return c
@@ -265,7 +322,9 @@ def _replace_rich_text_component(c: TextComponent, text: str) -> TextComponent:
             end=c.end,
         )
 
-    if isinstance(c, Markdown):
+    if _is_markdown(c):
+        from rich.markdown import Markdown
+
         return Markdown(
             text,
             code_theme=c.code_theme,
