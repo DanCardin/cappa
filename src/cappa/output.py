@@ -1,17 +1,18 @@
 from __future__ import annotations
 
 import sys
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, List, Union
-
-from rich.console import Console, RenderableType
-from rich.markup import escape
-from rich.text import Text
-from rich.theme import Theme
-from typing_extensions import TypeAlias
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, List, TextIO, Union
 
 if TYPE_CHECKING:
+    from rich.console import Console, RenderableType
+    from rich.text import Text
+    from rich.theme import Theme
+
     from cappa.command import FinalCommand
+
+    Displayable = RenderableType
+    Outputable = Union[List[Displayable], Displayable, "Exit", str, Any, None]
 
 __all__ = [
     "Displayable",
@@ -21,12 +22,8 @@ __all__ = [
     "error_format",
     "error_format_without_short_help",
     "output_format",
-    "theme",
+    "theme",  # noqa: F822  # pyright: ignore[reportUnsupportedDunderAll]
 ]
-
-
-Displayable: TypeAlias = RenderableType
-Outputable: TypeAlias = Union[List[Displayable], Displayable, "Exit", str, Any, None]
 
 
 class Exit(SystemExit):
@@ -56,24 +53,12 @@ class HelpExit(Exit):
         self.message = message
 
 
-theme: Theme = Theme(
-    {
-        "cappa.prog": "grey50",
-        "cappa.group": "dark_orange bold",
-        "cappa.arg": "cyan",
-        "cappa.arg.name": "dark_cyan",
-        "cappa.subcommand": "dark_cyan",
-        "cappa.help": "",
-    }
-)
-
-
 output_format: str = "{message}"
 error_format: str = "{short_help}\n\n[red]Error[/red]: {message}"
 error_format_without_short_help: str = "[red]Error[/red]: {message}"
 
 
-@dataclass
+@dataclass(init=False)
 class Output:
     """Output sink for CLI std out and error streams.
 
@@ -101,15 +86,37 @@ class Output:
         >>> output = Output(error_format="{prog}: error: {message}")
     """
 
-    output_console: Console = field(
-        default_factory=lambda: Console(file=sys.stdout, theme=theme)
-    )
-    error_console: Console = field(
-        default_factory=lambda: Console(file=sys.stderr, theme=theme)
-    )
+    def __init__(
+        self,
+        output_console: Console | None = None,
+        error_console: Console | None = None,
+        output_format: str = output_format,
+        error_format: str = error_format,
+    ):
+        self._output_console = output_console
+        self._error_console = error_console
+        self.output_format = output_format
+        self.error_format = error_format
 
-    output_format: str = output_format
-    error_format: str = error_format
+    @property
+    def output_console(self) -> Console:
+        if self._output_console is None:
+            self._output_console = _make_console(sys.stdout)
+        return self._output_console
+
+    @output_console.setter
+    def output_console(self, value: Console) -> None:
+        self._output_console = value
+
+    @property
+    def error_console(self) -> Console:
+        if self._error_console is None:
+            self._error_console = _make_console(sys.stderr)
+        return self._error_console
+
+    @error_console.setter
+    def error_console(self, value: Console) -> None:
+        self._error_console = value
 
     def color(self, value: bool = True):
         """Override the default `color` setting (None), to an explicit True/False value."""
@@ -119,8 +126,14 @@ class Output:
 
     def theme(self, t: Theme | None):
         """Override the default Theme, or reset the theme back to default (with `None`)."""
-        self.output_console.push_theme(t or theme)
-        self.error_console.push_theme(t or theme)
+        if t is None and self._output_console is None and self._error_console is None:
+            # Lazily created consoles already use the default theme.
+            return
+
+        from cappa.themes import default_theme
+
+        self.output_console.push_theme(t or default_theme)
+        self.error_console.push_theme(t or default_theme)
 
     def exit(
         self,
@@ -177,6 +190,8 @@ class Output:
         format: str,
         **context: Displayable | list[Displayable] | None,
     ) -> Text | str | None:
+        from rich.text import Text
+
         code: int | str | None = None
         prog = None
         if isinstance(message, Exit):
@@ -210,7 +225,17 @@ class Output:
         console.print(message, overflow="ignore", crop=False)
 
 
+def _make_console(file: TextIO) -> Console:
+    from rich.console import Console
+
+    from cappa.themes import default_theme
+
+    return Console(file=file, theme=default_theme)
+
+
 def rich_to_ansi(console: Console, message: Outputable) -> str:
+    from rich.markup import escape
+
     with console.capture() as capture:
         if isinstance(message, list):
             for m in message:  # pyright: ignore
@@ -219,3 +244,15 @@ def rich_to_ansi(console: Console, message: Outputable) -> str:
             console.print(message)
 
     return escape(capture.get().strip())
+
+
+def __getattr__(name: str) -> object:
+    if name == "theme":
+        from cappa.themes import default_theme
+
+        return default_theme
+    if name == "Displayable":
+        from rich.console import RenderableType
+
+        return RenderableType
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

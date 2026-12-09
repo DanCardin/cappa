@@ -3,21 +3,23 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from typing import (
+    TYPE_CHECKING,
     Any,
     Callable,
     ClassVar,
     Hashable,
-    Protocol,
     TextIO,
     Union,
-    runtime_checkable,
 )
 
-import rich.prompt
 from typing_extensions import Self, TypeAlias, TypeVar
+
+if TYPE_CHECKING:
+    from cappa.inputs import Confirm, Prompt
 
 from cappa.state import State
 from cappa.type_view import Empty, EmptyType
+from cappa.typing import lazy_isinstance
 
 T = TypeVar("T")
 
@@ -88,18 +90,23 @@ class Default:
         if isinstance(other, cls):
             return cls(*self.sequence, *other.sequence, default=other.default)
 
-        if isinstance(other, default_types):
+        if isinstance(other, DefaultType):
             default = self.default
             if self.default is Empty and isinstance(other, Env):
                 default = other.default
-
-            if isinstance(other, PromptType):
-                other = Prompt.from_prompt(other)
-
-            if isinstance(other, ConfirmType):
-                other = Confirm.from_confirm(other)
-
             return cls(*self.sequence, other, default=default)
+
+        if lazy_isinstance(other, "rich.prompt.Prompt"):
+            from cappa.inputs import Prompt
+
+            other = Prompt.from_prompt(other)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+            return cls(*self.sequence, other, default=self.default)
+
+        if lazy_isinstance(other, "rich.prompt.Confirm"):
+            from cappa.inputs import Confirm
+
+            other = Confirm.from_confirm(other)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+            return cls(*self.sequence, other, default=self.default)
 
         if explicit:
             return cls(*self.sequence, Value(other))
@@ -120,7 +127,7 @@ class Default:
         for default in self.sequence:
             if isinstance(default, ValueFrom):
                 value = default(state=state)
-            elif isinstance(default, (Prompt, Confirm)):
+            elif getattr(default, "accepts_input", False):
                 value = default(input=input)
             else:
                 value = default()
@@ -145,9 +152,9 @@ class Default:
         )
 
 
-@runtime_checkable
-class DefaultType(Protocol):
+class DefaultType:
     is_parsed: ClassVar[bool] = False
+    accepts_input: ClassVar[bool] = False
 
     def __call__(self, *_: Any, **__: Any) -> Any: ...  # pragma: no cover
 
@@ -186,56 +193,6 @@ class Env(DefaultType):
         if self.default is None:
             return Empty
         return self.default
-
-
-class Prompt(rich.prompt.Prompt, DefaultType):
-    """Prompt the user for a value, returning the response.
-
-    Examples:
-        >>> from cappa import Arg, Prompt
-        >>> arg = Arg(default=Prompt("Ask user for value"))
-    """
-
-    @classmethod
-    def from_prompt(cls, prompt: Prompt | PromptType) -> Self:
-        if isinstance(prompt, cls):
-            return prompt
-        return cls(
-            console=prompt.console,
-            prompt=prompt.prompt,
-            password=prompt.password,
-            choices=prompt.choices,
-            show_default=prompt.show_default,
-            show_choices=prompt.show_choices,
-        )
-
-    def __call__(self, input: TextIO | None = None):  # type: ignore
-        return super().__call__(default=Empty, stream=input)
-
-
-class Confirm(rich.prompt.Confirm, DefaultType):
-    """Prompt the user for a confirmation, returning `True`/`False`.
-
-    Examples:
-        >>> from cappa import Arg, Confirm
-        >>> arg = Arg(default=Confirm("Confirm with user"))
-    """
-
-    @classmethod
-    def from_confirm(cls, confirm: Confirm | ConfirmType) -> Self:
-        if isinstance(confirm, cls):
-            return confirm
-        return cls(
-            console=confirm.console,
-            prompt=confirm.prompt,
-            password=confirm.password,
-            choices=confirm.choices,
-            show_default=confirm.show_default,
-            show_choices=confirm.show_choices,
-        )
-
-    def __call__(self, input: TextIO | None = None):  # type: ignore
-        return super().__call__(default=Empty, stream=input)
 
 
 @dataclass(frozen=True)
@@ -320,9 +277,7 @@ class DefaultFormatter:
         return default_format.format(default=default_formatted_value)
 
 
-PromptType = rich.prompt.Prompt
-ConfirmType = rich.prompt.Confirm
-default_types = (rich.prompt.Prompt, rich.prompt.Confirm, Env, ValueFrom)
-DefaultTypes: TypeAlias = Union[
-    Default, DefaultType, rich.prompt.Prompt, rich.prompt.Confirm
-]
+if TYPE_CHECKING:
+    DefaultTypes: TypeAlias = Union[Default, DefaultType, Prompt, Confirm]
+else:
+    DefaultTypes: TypeAlias = Union[Default, DefaultType]

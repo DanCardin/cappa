@@ -4,9 +4,17 @@ import contextlib
 import dataclasses
 import inspect
 from dataclasses import replace
-from typing import Any, Callable, Hashable, Sequence, TextIO, cast, overload
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Callable,
+    Hashable,
+    Sequence,
+    TextIO,
+    cast,
+    overload,
+)
 
-from rich.theme import Theme
 from typing_extensions import dataclass_transform
 
 from cappa import argparse, parser
@@ -20,6 +28,9 @@ from cappa.output import Output
 from cappa.registry import Registry, default_registry
 from cappa.state import S, State
 from cappa.types import Backend, CappaCapable, ParseResult, T, U
+
+if TYPE_CHECKING:
+    from rich.theme import Theme
 
 
 def create_version_arg(
