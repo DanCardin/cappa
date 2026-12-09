@@ -14,7 +14,6 @@ from typing import (
     Iterable,
     Literal,
     Sequence,
-    Set,
     TextIO,
     Union,
     cast,
@@ -97,8 +96,8 @@ class ArgAction(enum.Enum):
     completion = "completion"
 
     @classmethod
-    def meta_actions(cls) -> Set[ArgAction]:
-        return {cls.help, cls.version, cls.completion}
+    def meta_actions(cls) -> frozenset[ArgAction]:
+        return _META_ACTIONS
 
     @classmethod
     def is_custom(cls, action: ArgAction | Callable[..., Any] | None):
@@ -106,20 +105,30 @@ class ArgAction(enum.Enum):
 
     @classmethod
     def is_non_value_consuming(cls, action: ArgAction | Callable[..., Any] | None):
-        return action in {
-            ArgAction.store_true,
-            ArgAction.store_false,
-            ArgAction.count,
-            ArgAction.version,
-            ArgAction.help,
-        }
+        return action in _NON_VALUE_CONSUMING
 
     @property
     def is_bool_action(self):
-        return self in {self.store_true, self.store_false}
+        return self in _BOOL_ACTIONS
 
 
 ArgActionType: TypeAlias = Union[ArgAction, Callable[..., Any]]
+
+_META_ACTIONS: frozenset[ArgAction] = frozenset(
+    {ArgAction.help, ArgAction.version, ArgAction.completion}
+)
+_NON_VALUE_CONSUMING: frozenset[ArgAction] = frozenset(
+    {
+        ArgAction.store_true,
+        ArgAction.store_false,
+        ArgAction.count,
+        ArgAction.version,
+        ArgAction.help,
+    }
+)
+_BOOL_ACTIONS: frozenset[ArgAction] = frozenset(
+    {ArgAction.store_true, ArgAction.store_false}
+)
 
 
 @dataclasses.dataclass(frozen=True)

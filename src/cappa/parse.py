@@ -304,23 +304,28 @@ def evaluate_parse(
     if callable(parsers):
         parsers = [parsers]
 
-    filled_parsers = [
-        functools.partial(
-            parser,
-            **fulfill_deps(
+    filled_parsers: list[Callable[..., Any]] = []
+    for parser in parsers:
+        if inspect.isfunction(parser) and not parser.__annotations__:
+            # A plain function without annotations cannot request State/TypeView/Dep injection.
+            filled_parsers.append(parser)
+        else:
+            extra_kwargs = fulfill_deps(
                 parser,
                 {TypeView: type_view, State: state},
                 allow_empty=True,
-            ).kwargs,
-        )
-        for parser in parsers
-    ]
+            ).kwargs
+            filled_parsers.append(
+                functools.partial(parser, **extra_kwargs) if extra_kwargs else parser
+            )
 
     if len(parsers) == 1:
         return filled_parsers[0]
 
     # Check if any parser is async
-    has_async_parser = any(inspect.iscoroutinefunction(p.func) for p in filled_parsers)
+    has_async_parser = any(
+        inspect.iscoroutinefunction(getattr(p, "func", p)) for p in filled_parsers
+    )
 
     if has_async_parser:
 
