@@ -77,7 +77,8 @@ class Resolved(Generic[C]):
         if self.result is not Empty:
             return cast(C, self.result)
         callable_ = cast(Callable[..., Any], self.callable)
-        if _is_generator_fn(callable_):
+        if managed or _is_generator_fn(callable_):
+            # Managed values may be (or yield) context managers, which `get` enters.
             with self.get(*args, output=output, managed=managed) as value:
                 return value
         finalized_kwargs: dict[str, Any] = {}
@@ -101,7 +102,7 @@ class Resolved(Generic[C]):
         if self.result is not Empty:
             return cast(C, self.result)
         callable_ = cast(Callable[..., Any], self.callable)
-        if inspect.isasyncgenfunction(callable_) or _is_generator_fn(callable_):
+        if managed or inspect.isasyncgenfunction(callable_):
             async with self.get_async(*args, output=output, managed=managed) as value:
                 return value
         finalized_kwargs: dict[str, Any] = {}
@@ -233,12 +234,6 @@ def is_async_context_manager(
     value: Any,
 ) -> TypeGuard[contextlib.AbstractAsyncContextManager[Any]]:
     return isinstance(value, contextlib.AbstractAsyncContextManager)
-
-
-def is_implicit_context_manager(
-    value: Any,
-) -> TypeGuard[Callable[..., Generator[Any, Any, Any]]]:
-    return inspect.isgeneratorfunction(value)
 
 
 def is_implicit_async_context_manager(

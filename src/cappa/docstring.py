@@ -6,6 +6,7 @@ import textwrap
 import typing
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import lru_cache
 from inspect import cleandoc
 from types import ModuleType
 
@@ -27,35 +28,41 @@ class ClassHelpText:
 
     @classmethod
     def collect(cls, command: type | Callable[..., typing.Any]) -> Self:
-        args: dict[str, str] = {}
+        return _collect_help_text(command)  # type: ignore[return-value]
 
-        doc = get_doc(command)
-        if docstring_parser:
-            parsed_help = docstring_parser.parse(doc)
-            for param in parsed_help.params:
-                args[param.arg_name] = param.description
-            summary = parsed_help.short_description
-            body = parsed_help.long_description
+
+@lru_cache(maxsize=None)
+def _collect_help_text(command: type | Callable[..., typing.Any]) -> ClassHelpText:
+    args: dict[str, str] = {}
+
+    doc = get_doc(command)
+    if docstring_parser:
+        parsed_help = docstring_parser.parse(doc)
+        for param in parsed_help.params:
+            args[param.arg_name] = param.description
+        summary = parsed_help.short_description
+        body = parsed_help.long_description
+    else:
+        doc_lines = inspect.cleandoc(doc).split("\n", 1)
+        if len(doc_lines) == 1:
+            summary = doc_lines[0]
+            body = ""
         else:
-            doc = inspect.cleandoc(doc).split("\n", 1)
-            if len(doc) == 1:
-                summary = doc[0]
-                body = ""
-            else:
-                summary, body = doc
-                body = body.strip()
+            summary, body = doc_lines
+            body = body.strip()
 
-        try:
-            ast_args = get_attribute_docstrings(command)
-        except Exception:
-            ast_args = {}
+    try:
+        ast_args = get_attribute_docstrings(command)
+    except Exception:
+        ast_args = {}
 
-        args.update(ast_args)
+    args.update(ast_args)
 
-        return cls(summary=summary, body=body, args=args)
+    return ClassHelpText(summary=summary, body=body, args=args)
 
 
-def get_doc(cls: type | Callable[..., typing.Any]):
+@lru_cache(maxsize=None)
+def get_doc(cls: type | Callable[..., typing.Any]) -> str:
     """Lifted from dataclasses source."""
     doc = cls.__doc__ or ""
 
@@ -76,6 +83,7 @@ def get_doc(cls: type | Callable[..., typing.Any]):
     return doc
 
 
+@lru_cache(maxsize=None)
 def get_attribute_docstrings(
     command: type | Callable[..., typing.Any],
 ) -> dict[str, str]:

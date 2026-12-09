@@ -6,7 +6,7 @@ import functools
 import inspect
 import sys
 from collections.abc import Callable
-from functools import cached_property
+from functools import cached_property, lru_cache
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -40,6 +40,11 @@ if TYPE_CHECKING:
     from cappa.base import Backend, CappaCapable
 
 T = TypeVar("T")
+
+
+@lru_cache(maxsize=None)
+def _callable_view_from_type(cls: type) -> CallableView:
+    return CallableView.from_callable(cls, include_extras=True)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -205,7 +210,7 @@ class Command(Generic[T]):
             kwargs["description"] = help_text.body
 
         fields = get_fields(self.cmd_cls)
-        function_view = CallableView.from_callable(self.cmd_cls, include_extras=True)
+        function_view = _callable_view_from_type(cast("type", self.cmd_cls))
 
         propagated_arguments = propagated_arguments or []
 
@@ -400,12 +405,7 @@ class FinalCommand(Command[T]):
         unique_field_names: set[str] = set()
         native_field_names: set[str] = set()
 
-        for arg in self.options:
-            field_name = arg.field_name
-            if arg.action not in _META_ACTIONS:
-                unique_field_names.add(field_name)
-            native_field_names.add(field_name)
-            arguments_by_field_name.setdefault(field_name, []).append(arg)
+        def add_option_names(arg: FinalArg[Any]):
             for opts in (arg.short, arg.long):
                 if not opts:
                     continue
@@ -414,19 +414,21 @@ class FinalCommand(Command[T]):
                         raise ValueError(f"Conflicting option string: {key}")
                     arguments_by_value_name[key] = arg
 
+        for arg in self.options:
+            field_name = arg.field_name
+            if arg.action not in _META_ACTIONS:
+                unique_field_names.add(field_name)
+            native_field_names.add(field_name)
+            arguments_by_field_name.setdefault(field_name, []).append(arg)
+            add_option_names(arg)
+
         for arg in self.propagated_arguments:
             field_name = arg.field_name
             if field_name in native_field_names:
                 continue
             propagated_options.add(field_name)
             arguments_by_field_name.setdefault(field_name, []).append(arg)
-            for opts in (arg.short, arg.long):
-                if not opts:
-                    continue
-                for key in opts:
-                    if key in arguments_by_value_name:
-                        raise ValueError(f"Conflicting option string: {key}")
-                    arguments_by_value_name[key] = arg
+            add_option_names(arg)
 
         return (
             arguments_by_field_name,
