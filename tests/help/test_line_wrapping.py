@@ -41,4 +41,5 @@ def test_line_wraps_correctly_with_terminal_escape_codes(capsys: Any):
 
     expected = "Usage: args -a A -b B -c C -d D -e E -f F -g G -i I [-h] [--completion"
     assert len(expected) < columns
-    assert plain == expected
+    # rich >= 14.3 leaves the trailing space of the wrap point in place.
+    assert plain.rstrip() == expected
