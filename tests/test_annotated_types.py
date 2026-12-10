@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -24,6 +25,8 @@ from annotated_types import (
 from typing_extensions import Annotated
 
 import cappa
+from cappa.annotated_types import collect_validators
+from cappa.type_view import TypeView
 from tests.utils import Backend, backends, parse
 
 
@@ -350,3 +353,11 @@ class UnknownMetaCmd:
 def test_unknown_metadata_ignored(backend: Backend):
     result = parse(UnknownMetaCmd, "42", backend=backend)
     assert result.value == 42
+
+
+def test_collect_validators_when_annotated_types_not_imported(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.delitem(sys.modules, "annotated_types")
+
+    assert collect_validators(TypeView(Annotated[int, "metadata"])) == []
