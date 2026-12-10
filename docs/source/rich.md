@@ -8,8 +8,10 @@ Colored output, including help-text generation, is automatically enabled.
 output directly. Alternatively, rich automatically respects the `NO_COLOR`
 environment variable for disabling colored output.
 
-You can control individual styling of the help text by including rich directives
-inside the help text text. For example `Arg(help="I need [bold]Help[/bold]!")`.
+By default, help text is interpreted as Markdown, so rich markup like `[bold]...[/bold]`
+is not interpreted. To use rich markup in help text, supply an `arg_format` that is a
+`Text` or string to the `HelpFormatter`. See
+[help formatting](help.md#argument-help-formatting).
 
 ### Theming
 
@@ -34,24 +36,26 @@ Cappa integrates directly with `rich.prompt.Prompt`/`rich.prompt.Confirm`.
 You can directly make use of confirm/prompt from within your code anywhere, and
 it should "just work"
 
-```python
+```python notest
 from rich.prompt import Prompt
 
 name = Prompt.ask("Enter your name")
 ```
 
 Alternatively, a `Prompt` object can be used as a `default=` value for a
-[cappa.Arg](cappa.Arg) instance.
+[cappa.Arg](cappa.Arg) instance (see also
+[`cappa.Prompt`/`cappa.Confirm`](arg.md#promptconfirm)).
 
 ```python
 import cappa
+from io import StringIO
 from rich.prompt import Prompt
 
 @dataclass
 class Test:
     name: Annotated[str, cappa.Arg(default=Prompt("Enter one of these", choices=['one', 'two', 'three']))]
 
-result = parse(Test)
+result = parse(Test, input=StringIO("one\n"))
 ```
 
 In the event the value for that argument was omitted at the command-line, the
@@ -64,7 +68,7 @@ either of `parse`/`invoke` as a way to write tests that exercise the prompt code
 
 ## Pretty Tracebacks
 
-Prettily backending tracebacks can be a UX improvement for your CLI. Cappa does
+Pretty tracebacks can be a UX improvement for your CLI. Cappa does
 not define any specific integration with rich for tracebacks, given that you
 simply install rich's native traceback handler before calling parse/invoke.
 

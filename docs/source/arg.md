@@ -93,7 +93,7 @@ The value can be supplied in a few different ways:
   field starting with "f" with `long=True`, at least one will need to be disambiguated.
 * `foo: Annotated[int, Arg(long='--bar')]`: Rendered as-is
 * `foo: Annotated[int, Arg(long='bar')]`: Rendered as `--bar`.
-* `foo: Annotated[int, Arg(long=['--bar', '-foo'])]`: Rendered as **both/either** `--bar` and `--foo`.
+* `foo: Annotated[int, Arg(long=['--bar', '--foo'])]`: Rendered as **both/either** `--bar` and `--foo`.
 * `foo: Annotated[int, Arg(long='--bar/--foo')]`: Rendered as **both/either** `--bar` and `--foo`.
 
 (arg-count)=
@@ -105,7 +105,7 @@ The canonical example of this is counting verbosity flags.
 ```python
 @dataclass
 class Example:
-    verbose: Annotated[int, cappa.Arg(short="-v", count=True),
+    verbose: Annotated[int, cappa.Arg(short="-v", count=True)]
 ```
 
 (arg-help)=
@@ -173,21 +173,23 @@ bit of parser state is missing and could be useful to you, please raise an issue
 For example:
 
 ```python
-def example():
+from cappa.parser import Value
+
+def example1():
     return 'foo!'
 
-def example(arg: Arg):
+def example2(arg: Arg):
     return 'foo!'
 
-def example2(value: Value):
+def example3(value: Value):
     return value.value[1:]
 
 
 @dataclass
 class Example:
-    ex1: Annotated[str, cappa.Arg(action=example)
-    ex2: Annotated[str, cappa.Arg(action=example2)
-    ex3: Annotated[str, cappa.Arg(action=example3)
+    ex1: Annotated[str, cappa.Arg(action=example1)]
+    ex2: Annotated[str, cappa.Arg(action=example2)]
+    ex3: Annotated[str, cappa.Arg(action=example3)]
 ```
 
 ```{eval-rst}
@@ -277,7 +279,7 @@ for the argument it's attached to.
 
 - [cappa.Default](cappa.Default)
 - [cappa.Env](cappa.Env)
-- [cappa.Prompt](cappa.Prompt)/[cappa.Confirm](cappa.Confirm)
+- [cappa.Prompt](cappa.inputs.Prompt)/[cappa.Confirm](cappa.inputs.Confirm)
 - [cappa.ValueFrom](cappa.ValueFrom)
 
 ### `Default`
@@ -329,7 +331,7 @@ CLI value.
 
 ### `Prompt`/`Confirm`
 
-[cappa.Prompt](cappa.Prompt) and [cappa.Confirm](cappa.Confirm) can be used to ask for user input
+[cappa.Prompt](cappa.inputs.Prompt) and [cappa.Confirm](cappa.inputs.Confirm) can be used to ask for user input
 to fulfill the value.
 
 ```{note}
@@ -369,7 +371,7 @@ class Example:
     value: Annotated[int, cappa.Arg(default=cappa.ValueFrom(load_default, key='value'))]
 ```
 
-This construct is able to be automatically supplied with [cappa.State](State), in the event shared
+This construct is able to be automatically supplied with [cappa.State](cappa.State), in the event shared
 parse state is required to evaluate a field's default.
 
 As noted above, a value produced by `ValueFrom` **does not** invoke the `Arg.parse` parser. This is
@@ -439,10 +441,10 @@ The `group` argument can be any of:
       arg2: Annotated[str, Arg(group=(4, 'Special'))]
   ```
 
-- [Group](Group): Instances of `Group` are the normalized form of the above two shorthand
+- [Group](cappa.Group): Instances of `Group` are the normalized form of the above two shorthand
   options (which are ultimately coerced into `Group`s).
 
-  [Group](Group) additionally has an `exclusive: bool` option, which can be used to indicate
+  [Group](cappa.Group) additionally has an `exclusive: bool` option, which can be used to indicate
   that options within a group are mutually exclusive to one other.
 
   ```{note}
@@ -451,6 +453,9 @@ The `group` argument can be any of:
   ```
 
   ```python
+  from cappa import Arg, Group
+
+  @dataclass
   class Example:
       arg1: Annotated[str, Arg(group=Group('Special', exclusive=True))]
       arg2: Annotated[str, Arg(group=Group('Special', exclusive=True))]
@@ -508,12 +513,12 @@ However, there will inevitably be cases where the type itself is not enough to i
 the specific parsing required. Take for example:
 
 ```python
-from datetime import date
+from datetime import date, datetime
 
 @dataclass
 class Example:
     iso_date: date
-    american_date: Annotated[date, cappa.Arg(parse=lambda date_str: date.strptime('%d/%m/%y'))]
+    american_date: Annotated[date, cappa.Arg(parse=lambda date_str: datetime.strptime(date_str, '%d/%m/%y').date())]
 ```
 
 Cappa's default date parsing assumes an input isoformat string. However you might instead
@@ -553,7 +558,7 @@ import cappa
 class Example:
     todo: Annotated[dict[str, int], cappa.Arg(parse=json.loads)]
 
-todo = cappa.parse(Todo)
+todo = cappa.parse(Example, argv=['{"foo": 1}'])
 print(todo)
 ```
 
@@ -583,7 +588,7 @@ def get_key(value: dict[str, str]) -> str:
 class Example:
     todo: Annotated[str, cappa.Arg(parse=[json.loads, get_key])]
 
-todo = cappa.parse(Todo)
+todo = cappa.parse(Example, argv=['{"todo": "foo"}'])
 print(todo)
 ```
 
@@ -597,7 +602,7 @@ provided to single CLI fields' parser. This is the use case for [cappa.unpack_ar
 Cappa will unpack the arguments based on the incoming type of data (e.g. sequence vs mapping).
 
 ```{note}
-(Arg.destructure)[#argument-destructuring] is a **similar** feature, in that it allows one to compose
+[Arg.destructured](#argument-destructuring) is a **similar** feature, in that it allows one to compose
 complex types into the CLI structure; but it in essentially opposite uses. `unpack_arguments` produces
 a complex type from a single CLI argument, whereas a "destructured" argument composes together multiple
 CLI arguments into one object without requiring a separate command.
@@ -622,11 +627,11 @@ class Point:
 class CLI:
     point: Annotated[Point, Arg(num_args=2, parse=unpack_arguments)]
 
-print(parse(CLI))
+print(parse(CLI, argv=["1", "2"]))
 ```
 
 ```bash
-$ cli.py 1, 2
+$ cli.py 1 2
 CLI(Point(1, 2))
 ```
 
@@ -655,11 +660,13 @@ and then unpacking the result into the constructor, effectively combining [Parsi
 and [Composing Multiple Parsers](#composing-parsers).
 
 ```python
+import json
+from dataclasses import dataclass
 from pydantic import BaseModel
 from typing import Annotated
 from cappa import unpack_arguments, Arg, parse
 
-class Point(BaseModel:
+class Point(BaseModel):
     x: int
     y: int
 
@@ -668,7 +675,7 @@ class Point(BaseModel:
 class CLI:
     point: Annotated[Point, Arg(parse=[json.loads, unpack_arguments])]
 
-print(parse(CLI))
+print(parse(CLI, argv=['{"x": 1, "y": 2}']))
 ```
 
 ```bash
@@ -749,7 +756,7 @@ def complete_file(raw: str) -> list[cappa.Completion]:
 
 @dataclass
 class Foo:
-    file: Annotated[str, cappa.Arg(completion=complete_file)
+    file: Annotated[str, cappa.Arg(completion=complete_file)]
 ```
 
 ```{note}
@@ -767,7 +774,7 @@ help text, and as such has a `has_value=False`.
 
 While there may not be much point in manually setting this attribute to `True` (because it will default
 to `True` in most cases), you **could** conceivably manually combine `has_value=False` and a
-custom [action](#action), to avoid cappa trying to map your `Arg` back to a specific attribute.
+custom [action](#arg-action), to avoid cappa trying to map your `Arg` back to a specific attribute.
 
 (argument-destructuring)=
 ## `Arg.destructured`
@@ -812,11 +819,11 @@ This concept has a couple of practical uses:
   code without affecting how those arguments are represented in the CLI shape.
 
 ```{note}
-Currently `Arg.destructure()` only works with **singular concrete** type annotations. That is,
-in the above example `Annotated[SubObject, Arg.destructured()]`;
+Currently `Destructured` (equivalently, `Annotated[..., Arg.destructured()]`) only works with **singular
+concrete** type annotations. That is, in the above example `Destructured[SubObject]`;
 whereas it will raise a `ValueError` if given `SubObject | None` or other more exotic annotations.
 
-Principally, `Annotated[SubObject | None, Arg.destructured()]` **could** make sense to imply that all
+Principally, `Destructured[SubObject | None]` **could** make sense to imply that all
 child options are therefore optional, or that if any child attributes are missing, then that implies
 `sub_object=None` at the top level. However both of these are mechanically much more complex than the
 feature, as it exists today.
@@ -826,7 +833,7 @@ solution for argparse, so file an issue if this affects you!
 ```
 
 ```{note}
-(unpack_arguments)[#unpack-arguments] is a **similar** feature, in that it allows one to compose
+[unpack_arguments](#unpack-arguments) is a **similar** feature, in that it allows one to compose
 complex types into the CLI structure; but it in essentially opposite uses. `unpack_arguments` produces
 a complex type from a single CLI argument, whereas a "destructured" argument composes together multiple
 CLI arguments into one object without requiring a separate command.
@@ -863,7 +870,7 @@ class Two:
 class Nested:
     ...
 
-print(cappa.parse(Main))
+print(cappa.parse(Main, argv=["one", "--file", "config.txt"]))
 ```
 
 Given the above example, all of the following would be valid, and produce `Main(file='config.txt', ...)`:

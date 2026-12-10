@@ -38,8 +38,7 @@ a given CLI):
   ```python
   from __future__ import annotations
   from dataclasses import dataclass, field
-  from typing import Literal
-  from typing_extensions import Annotated
+  from typing import Annotated, Literal
   import cappa
   
   @dataclass
@@ -109,9 +108,10 @@ a given CLI):
   be called on successful parsing of the command.
   
   ```python
+  from __future__ import annotations
   from dataclasses import dataclass
   import cappa
-  from typing_extensions import Annotated
+  from typing import Annotated
   
   def function(example: Example):
       print(example)
@@ -124,7 +124,7 @@ a given CLI):
       multiple_option: Annotated[list[str], cappa.Arg(short=True)]
   
   
-  cappa.invoke(Example)
+  cappa.invoke(Example, argv=["value", "--boolean-flag", "-m", "one"])
   ```
   
   (Note the lack of the dataclass decorator. You can optionally omit or include
@@ -172,14 +172,15 @@ a given CLI):
           else:
               print("printing!")
   
-  def fail():
-      raise cappa.Exit(code=self.code)
+  def fail(fail: Fail):
+      raise cappa.Exit(code=fail.code)
 
   @cappa.command(invoke=fail)
+  @dataclass
   class Fail:
       code: int
   
-  cappa.invoke(Example)
+  cappa.invoke(Example, argv=["print", "--loudly"])
   ```
 </details>
 
@@ -192,16 +193,16 @@ a given CLI):
   
   ```python
   import cappa
-  from typing_extensions import Annotated
+  from typing import Annotated
   
-  @cappa.command(subcommands=[sub1, None]
-  def function(foo: int, bar: bool, option: Annotated[str, cappa.Arg(long=True)] = "opt"):
-      ...
-
   def sub1(arg: int) -> int:
       return arg + 3
+
+  @cappa.command(subcommands=[sub1, None])
+  def function(foo: int, bar: bool, option: Annotated[str, cappa.Arg(long=True)] = "opt"):
+      ...
   
-  cappa.invoke(function)
+  cappa.invoke(function, argv=["1", "sub1", "2"])
   ```
   
   As shown above, you can approximate click-style nested subcommands using purely functions.
@@ -214,7 +215,8 @@ a given CLI):
 
   Additionally function-based commands necessarily require importing the content of the command more
   eagerly than class-based commands. If you notice longer startup time, you may either need to inline
-  imports into the function body, or else use the class-based module reference strategy.
+  imports into the function body, or else use the class-based
+  [module reference strategy](https://cappa.readthedocs.io/en/latest/invoke.html#implicit-invoke-imports).
 </details>
 
 <details>
@@ -235,13 +237,13 @@ a given CLI):
       @cappa.command
       def add(self, other: int) -> int:
           """Add two numbers."""
-          return self.arg + some_dep
+          return self.arg + other
   
       @cappa.command(help="Subtract two numbers")
       def subtract(self, other: int) -> int:
           return self.arg - other
   
-  cappa.invoke(Example)
+  cappa.invoke(Example, argv=["1", "add", "2"])
   ```
 
   With methods, the enclosing class corresponds to the parent object CLI arguments,

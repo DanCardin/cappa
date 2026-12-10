@@ -7,14 +7,9 @@ The primary relevant detail for actually attaching a subcommand to your command,
 is that the field which captures the subcommand options must be annotated with
 `Subcommand`.
 
-As you'll have already seen throughout the documentation, before now.
-Subcommands are expressed by annotating a union of subcommand options, and
-annotating the union with `cappa.Subcommand`. I.e.
-
-```{note}
-If you want to explicitly control the name of a subcommand beyond the default,
-you must annotate the command's class with `@cappa.command(name="the-name")`.
-```
+As you'll have already seen throughout the documentation, subcommands are
+expressed by annotating a union of subcommand options with `cappa.Subcommand`.
+I.e.
 
 ```python
 from __future__ import annotations
@@ -56,7 +51,7 @@ class SubcmdTwo:
 - By default, name of the class (converted to dash-case) will be the CLI name
   for the subcommand option. E.x. `subcmd-one` and `subcmd-two`, from above. You
   can decorate each subcommand class with `@cappa.command(name='<x>')` to choose
-  your own name.
+  your own name (see [Command](./command.md)).
 
 ## Aliases
 
@@ -96,7 +91,7 @@ Subcommands
 
 ### Hidden aliases
 
-A bare string in `aliases=` produces a visible alias — it appears in `--help`
+A bare string in `aliases=` produces a visible alias, meaning it appears in `--help`
 output and shell completion. Use `cappa.Alias(name, hidden=True)` to accept the
 name without advertising it. This is handy for deprecated names you want to
 keep working without showing in the UI:
@@ -139,7 +134,7 @@ Invoking `tool rm` runs `Remove`, then prints:
 Error: Command alias `rm` is deprecated: use 'remove' instead
 ```
 
-`hidden` and `deprecated` compose — a hidden + deprecated alias is the typical
+`hidden` and `deprecated` compose: a hidden + deprecated alias is the typical
 shape for an old name you want to keep alive but never show again.
 
 ### Imperative construction
@@ -147,7 +142,7 @@ shape for an old name you want to keep alive but never show again.
 When constructing commands manually (without the decorator), `aliases=` is a
 keyword argument on `Command` itself:
 
-```python
+```python notest
 import cappa
 
 cmd = cappa.Command(

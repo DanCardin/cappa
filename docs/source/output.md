@@ -20,7 +20,7 @@ import cappa
 from dataclasses import dataclass
 
 @cappa.command()
-def cli(output: Output):
+def cli(output: cappa.Output):
     output("Hi!") # e.g. output.output("Hi!")
 
 
@@ -33,7 +33,7 @@ cappa.invoke(cli)
 class CLI:
     ...
 
-cappa.invoke(cli)
+cappa.invoke(CLI)
 ```
 
 ```{note}
@@ -47,7 +47,7 @@ You can alternatively call `Output.error` to make use of error-specific default 
 Cappa provides an [Exit](cappa.Exit) class to allow someone to gracefully exit
 the program, without emitting a traceback.
 
-```python
+```python notest
 raise cappa.Exit(message="Oh no!", code=1)
 # or
 raise cappa.Exit("Oh no!", code=1)
@@ -72,10 +72,14 @@ instances as an optional input, allowing you to customize default formatting.
 If, for example, you did not want to include `short_help` by default, and wanted
 "Error" to be orange, you could do as follows:
 
-```python
-output = cappa.Output(error_format="[orange]Error[/orange]: {message}")
+```python notest
+output = cappa.Output(error_format="[dark_orange]Error[/dark_orange]: {message}")
 cappa.parse(Command, output=output)
 ```
+
+`Output.color()` and `Output.theme()` provide the same control over color and
+theming that the `color=` and `theme=` arguments to `parse`/`invoke` do (see
+[Rich](./rich.md)), for an `Output` you have constructed yourself.
 
 ## API
 

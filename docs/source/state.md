@@ -14,14 +14,14 @@ safety over the dict's fields.
 
 ```python
 import cappa
-from typing import Any, Annotated, Any
+from typing import Any, Annotated, TypedDict
 from dataclasses import dataclass
 
-class CliState:
+class CliState(TypedDict):
     config: dict[str, Any]
 
 
-def get_config(key: str, state: State[CliState]):
+def get_config(key: str, state: cappa.State[CliState]):
     return state.state["config"][key]
 
 @dataclass
@@ -29,8 +29,8 @@ class Example:
     token: Annotated[str, cappa.Arg(default=cappa.ValueFrom(get_config, key="token"))]
 
 
-config = load_config()
-state = State({"config": config})
+config = {"token": "abc"}  # Your own, pre-cappa, config loading
+state = cappa.State({"config": config})
 cappa.parse(Example, state=state)
 ```
 

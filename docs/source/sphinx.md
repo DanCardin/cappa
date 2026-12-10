@@ -8,7 +8,7 @@ the list of extensions:
 
 ```python
 extensions = [
-    ...
+    ...,
     "cappa.ext.docutils",
 ]
 ```
@@ -40,8 +40,8 @@ Options/customization currently include:
   CLI structure as native docutils sections/text. Set like `:style: terminal`.
 
 - terminal-width: The fixed-width at which to render the terminal-style help
-  text. Defaults to 70. Set like `:terminal-width: 80`. Note, you can also set
-  the width to 0, to utilize browser line-wrapping, although it will not look
-  identical to the line-wrapping in the terminal.
+  text. Defaults to 0, which utilizes browser line-wrapping, although it will not
+  look identical to the line-wrapping in the terminal. Set like
+  `:terminal-width: 80` to render at a fixed width.
 
 Customization is likely increase over time purely based off user requests!

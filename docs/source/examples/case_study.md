@@ -50,7 +50,7 @@ Todo()
 
 Ok great, now let's add the "add" command
 
-```python
+```python notest
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -85,7 +85,7 @@ Error: A command is required: {add-command}
 
 Ah yes, the name of my `AddCommand` class isn't the same as what I want the name of the literal CLI command to be. This should fix it:
 
-```python
+```python notest
 @cappa.command(name="add")
 @dataclass
 class AddCommand:
@@ -102,7 +102,7 @@ Now that the CLI has the shape I'd like it to have, time to implement the functi
 I have a [few options](../invoke.md) for how to attach behavior to a given command/subcommand,
 but in the interest of conciseness i'll simply my my dataclass callable.
 
-```python
+```python notest
 import json
 from pathlib import Path
 
@@ -126,7 +126,7 @@ We'll also need to replace `cappa.parse` with `cappa.invoke`.
 
 Let's also quickly add a `list` command to be able to actually test it out.
 
-```python
+```python notest
 ...
 @dataclass
 class Todo:
@@ -208,7 +208,7 @@ class ListCommand:
             print(f" - {item}")
 
 
-cappa.invoke(Todo)
+cappa.invoke(Todo, argv=["list"])
 ```
 
 ## Slow Startup
@@ -232,7 +232,7 @@ See [invoke](../invoke.md) docs for more detail!
 I've got this really simply CLI program that's already taking an abnormally long
 time to return on a simple `--help`! What gives!
 
-```python
+```python notest
 # cli.py
 from __future__ import annotations
 
@@ -274,7 +274,7 @@ slow.py --help  0.82s user 0.07s system 165% cpu 0.541 total
 840ms to do nothing! You know, I recall importing pandas is reasonably slow
 maybe inline the import?
 
-```python
+```python notest
 # mean.py
 def calculate_mean(command: MeanCommand):
     import pandas
@@ -292,7 +292,7 @@ Aha! That's a fair bit better. Although it's kind of annoying to have to remembe
 to inline slow imports throughout my program. Instead, lets have cappa defer the import
 of the actual command for us!
 
-```python
+```python notest
 # cli.py
 from __future__ import annotations
 

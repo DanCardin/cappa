@@ -2,7 +2,7 @@
 
 ```{note}
 If you're looking for custom parsing of individual arguments, you probably want
-[Arg.parse](./arg.md#arg-parse) or [Arg.action](./arg.md#arg-action).
+[Arg.parse](arg-parse) or [Arg.action](arg-action).
 
 This document is concerned with the actual e2e CLI parsing process.
 ```
@@ -30,7 +30,7 @@ a bug. However, error **messaging** will not match exactly across backends.
 You select a backend by providing the `backend` argument to [parse](cappa.parse)
 or [invoke](cappa.invoke).
 
-```python
+```python notest
 import cappa
 
 cappa.parse(..., backend=cappa.argparse.backend)
@@ -49,10 +49,11 @@ The main "headline" feature you get when using the cappa backend is: Automatic
 easier to support arbitrary features with the native parser than with an
 external backend.
 
-It is roughly 1/3 the size in LOC, given that much of the featureset and
-flexibility of argparse are unused and a source of contention with cappa's
-design (The whole native parser is ~500 LOC, whereas just the argparse adapter
-is ~350 LOC).
+Much of the featureset and flexibility of argparse is unused by cappa, and a
+source of contention with its design. As a rough sense of scale, the standard
+library's `argparse` module alone is around 2,600 lines, and the argparse
+backend is additional adapter code on top of that. The native parser is about a
+third of that size, while providing the features cappa needs directly.
 
 ## Argparse backend
 

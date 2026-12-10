@@ -14,9 +14,10 @@ function itself, or be invoked through `asyncio.run` or equivalent functions.
 By using `invoke_async`, you gain the ability to reference async functions as
 invoke targets and as explicit dependencies.
 
-```python
+```python notest
 import asyncio
 from dataclasses import dataclass
+from typing import Annotated, Any
 
 import cappa
 
@@ -28,7 +29,7 @@ async def engine(config: Annotated[dict, cappa.Dep(config)]):
     return await create_engine(config)
 
 
-async def handler(engine: Annotated[int, cappa.Dep(engine)]):
+async def handler(engine: Annotated[Any, cappa.Dep(engine)]):
     ...
 
 

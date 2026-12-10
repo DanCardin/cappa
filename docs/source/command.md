@@ -61,19 +61,20 @@ assert isinstance(value, AttrsClass)
 ```
 ````
 
-````{collapse} cattrs classes
+````{collapse} msgspec structs
 ```python
 from cappa import parse
-from attr import define
+from msgspec import Struct
 
-@define
-class CAttrsClass:
+class MsgspecStruct(Struct):
     name: str
 
-value = parse(CAttrsClass)
-assert isinstance(value, CAttrsClass)
+value = parse(MsgspecStruct)
+assert isinstance(value, MsgspecStruct)
 ```
 ````
+
+See [class compatibility](./class_compatibility.md) for more detail on each of these.
 
 An undecorated dataclass-class will receive all the default [cappa.command](cappa.command)
 behavior. In order to customize or change the default behavior, you would
@@ -107,7 +108,7 @@ compatible with being a subcommand. The only difference is that subcommands
 are attached to parent commands in a tree by way of having the parent define which
 subcommands are available options.
 
-```python
+```python notest
 from cappa import Subcommands
 
 @dataclass
@@ -134,6 +135,26 @@ Essentially this replaces any inferred (from docstring) **short** help text for 
 See [Help Text Inference](./help.md) for details.
 
 Essentially this replaces any inferred (from docstring) **extended** help text for the command.
+
+## `@command(epilog=...)` / `Command.epilog`
+
+Text displayed after the argument list in the `--help` output.
+
+## `@command(aliases=...)` / `Command.aliases`
+
+Alternate names for the command, when it is used as a subcommand.
+See [Aliases](./subcommand.md#aliases) for details.
+
+## `@command(subcommands=...)` / `Command.subcommands`
+
+A sequence of classes or functions to attach as subcommands. This is mainly how a
+function-based command, which has no fields to annotate with `Subcommand`, gains
+subcommands. Including `None` in the sequence marks the subcommand as optional.
+
+## `@command(help_formatter=...)` / `Command.help_formatter`
+
+The `HelpFormatter` used to render this command's help output.
+See [Help](./help.md#argument-help-formatting) for details.
 
 ## `@command(invoke=...)` / `Command.invoke`
 

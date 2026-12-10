@@ -58,7 +58,7 @@ list of [Completion](cappa.Completion)
 ```python
 import cappa
 
-def names(partial: str) -> cappa.Completion:
+def names(partial: str) -> list[cappa.Completion]:
     names = ['Lucy', 'Bob', 'Ron']
     return [
         cappa.Completion(name, help='Available Names')
