@@ -18,6 +18,7 @@ from typing import (
     Type,
     Union,
     cast,
+    get_origin,
 )
 
 from cappa.file_io import FileMode
@@ -137,8 +138,11 @@ def parse_value(typ: MaybeTypeView[T]) -> Parser[T]:
 
 
 def parse_fallback(fallback: type[T]) -> Parser[T]:
+    # `isinstance` rejects parameterized generics (e.g. `dict[str, int]`), so check the origin.
+    instance_type = get_origin(fallback) or fallback
+
     def fallback_mapper(v: Any) -> T:
-        if isinstance(v, fallback):
+        if isinstance(v, instance_type):
             return v
 
         return fallback(v)  # type: ignore
