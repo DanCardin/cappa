@@ -39,6 +39,16 @@ dev = [
     "attrs >= 18.0",
     "pydantic >= 1.8.0; python_version < '3.14'",
     "msgspec >= 0.19.0",
+    "pytest-benchmark >= 4.0",
+    "pytest-markdown-docs >= 0.6",
+]
+
+bench = [
+    "click >= 8.0",
+    "rich-click >= 1.8",
+    "rich-argparse >= 1.5",
+    "typer >= 0.9.0",
+    "cyclopts >= 3.0",
 ]
 
 [tool.ruff]
@@ -95,6 +105,7 @@ typ = "typ"
 
 [tool.pytest.ini_options]
 doctest_optionflags = "NORMALIZE_WHITESPACE IGNORE_EXCEPTION_DETAIL ELLIPSIS"
+python_files = ["test_*.py", "bench_*.py"]
 addopts = "--doctest-modules -vv --ff --strict-markers"
 norecursedirs = ".* build dist *.egg bin"
 pytester_example_dir = "examples"

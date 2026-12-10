@@ -6,3 +6,5 @@ coverage.xml
 docs/build/
 **/_build
 dist/
+.benchmarks/
+bench.json
