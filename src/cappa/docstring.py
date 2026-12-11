@@ -36,7 +36,11 @@ def _collect_help_text(command: type | Callable[..., typing.Any]) -> ClassHelpTe
     args: dict[str, str] = {}
 
     doc = get_doc(command)
-    if docstring_parser:
+    if docstring_parser and not doc:
+        # Parsing an empty docstring is not free (it compiles regexes), and yields nothing.
+        summary = None
+        body = None
+    elif docstring_parser:
         parsed_help = docstring_parser.parse(doc)
         for param in parsed_help.params:
             args[param.arg_name] = param.description
