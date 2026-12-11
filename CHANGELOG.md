@@ -6,6 +6,14 @@
 - chore: Drop support for python 3.8 and 3.9.
 - chore: Add python 3.15 support (requires `typing-extensions >= 4.16.0` there).
 - fix: Keep factory-created method subcommands isolated from eachother.
+- fix: generic type origin when parse is explicitly supplied.
+- perf: Avoid expensive --help operations.
+- perf: Lazily import rich.
+- perf: cache docstring collection and CallableView per command class
+- perf: skip fulfill_deps for annotation-free parsers in evaluate_parse
+- perf: pre-build ParseContext lookup maps as FinalCommand cached_property
+- perf: cache isgeneratorfunction result per code object; bypass contextmanager in Resolved.call()
+- perf: cache ArgAction membership sets as module-level frozensets
 
 ## 0.34
 

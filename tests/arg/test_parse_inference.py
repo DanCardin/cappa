@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 
 from typing_extensions import Annotated
@@ -17,3 +18,14 @@ class Args:
 def test_disable_default_parser(backend: Backend):
     test = parse(Args, "1", backend=backend)
     assert test.numbers == 1
+
+
+@dataclass
+class GenericArgs:
+    todo: Annotated[dict[str, int], cappa.Arg(parse=json.loads)]
+
+
+@backends
+def test_custom_parse_with_parameterized_generic(backend: Backend):
+    test = parse(GenericArgs, '{"foo": 1}', backend=backend)
+    assert test.todo == {"foo": 1}
