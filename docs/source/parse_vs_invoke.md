@@ -35,14 +35,14 @@ take care of calling your function with the appropriate arguments.
 
 You would instead use [cappa.invoke](cappa.invoke), like so:
 
-```python
+```python notest
 def example(ex: Example):
-    if example.flag:
-        print(example.name)
+    if ex.flag:
+        print(ex.name)
 
 
 @cappa.command(invoke=example)
-class Example
+class Example:
     ... # your original example body
 
 

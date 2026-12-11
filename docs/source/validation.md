@@ -28,7 +28,7 @@ def gt_zero(raw_value: str) -> int:
 class Foo:
     bar: Annotated[int, cappa.Arg(parse=gt_zero)]
 
-print(cappa.parse(Foo))
+print(cappa.parse(Foo, argv=["1"]))
 ```
 
 1. Compose your validation with the default [Arg.parse](arg-parse)
@@ -53,7 +53,7 @@ def gt_zero(value: int) -> int:
 class Foo:
     bar: Annotated[int, cappa.Arg(parse=[cappa.default_parse, gt_zero])]
 
-print(cappa.parse(Foo))
+print(cappa.parse(Foo, argv=["1"]))
 ```
 
 1. Utilize class-level construction validation.
@@ -75,7 +75,7 @@ class Foo:
         if self.bar <= 0:
             raise ValueError("Bar must be greater than zero")
 
-print(cappa.parse(Foo))
+print(cappa.parse(Foo, argv=["1"]))
 ```
 
 
@@ -100,7 +100,7 @@ from pydantic import BaseModel, Field
 class Foo(BaseModel):
     bar: int = Field(gt=0)
 
-print(cappa.parse(Foo))
+print(cappa.parse(Foo, argv=["1"]))
 ```
 
 With that said, all 3 options produce `ValueError`-based exceptions on validation
@@ -127,7 +127,7 @@ class Foo:
     name: Annotated[str, MinLen(3)]
     tag: Annotated[str, Predicate(str.isupper)]
 
-print(cappa.parse(Foo))
+print(cappa.parse(Foo, argv=["5", "5", "abc", "ABC"]))
 ```
 
 Semantically, these are appended to the end of the `parse` function list that exists
@@ -150,7 +150,7 @@ it. Any violation raises a `ValueError` that cappa converts to a clean parse err
 | `Len(min, max)` | `min <= len(value) <= max` |
 | `Predicate(func)` | `func(value)` is truthy |
 | `Timezone(tz)` | datetime timezone matches |
-| `IsDigits`, `LowerCase`, `UpperCase`, etc. | predicate type aliases — expanded automatically |
+| `IsDigits`, `LowerCase`, `UpperCase`, etc. | predicate type aliases, expanded automatically |
 
 1. Custom [Arg.action](arg-action)
 

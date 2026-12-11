@@ -14,20 +14,6 @@ where it does not make sense to build in specific behavior for a type (for
 example, third-party library types), you can instead use the correct annotation
 while providing the `parse`, or other [arguments](./arg.md).
 
-```{note}
-Use of `Annotated` throughout the examples and docs is fairly pervasive. When using
-versions of python below 3.9, `Annotated` is not included in the `typing` module.
-
-Instead, you can install [typing_extensions](https://pypi.org/project/typing_extensions/),
-which backports typing objects to earlier versions of python.
-```
-
-```{note}
-Similarly, use of `|` for `Union`s is universally preferred in the docs. When using
-versions of python below 3.10, you may need to use `from __future__ import annotations`
-at the top of your file in order for the annotations to be ignored by the python runtime.
-```
-
 ## Positional vs Option
 
 Below, any reference to "positional" implies, a field which does not set
@@ -150,7 +136,7 @@ with some restrictions.
 - Unioning types which would produce different inferred `num_args` values will
   raise a `ValueError`.
 
-  For example, `foo: tuple[str, str] | list[str]`. `int` produces `num_args=2`
+  For example, `foo: tuple[str, str] | list[str]`. `tuple[str, str]` produces `num_args=2`
   and `list[str]` will produce `num_args=-1`, which are incompatible.
 
 ### Literals and Enums
@@ -267,12 +253,16 @@ This can be thought of as equivalent to `open("foo.py")`, given some
 feature from `argparse`.
 
 ```python
+import typing
+from dataclasses import dataclass
+import cappa
+
 @dataclass
 class Args:
     foo: typing.BinaryIO
 
 
-args = cappa.parse(Args)
+args = cappa.parse(Args, argv=["pyproject.toml"])
 with args.foo:
     print(args.foo.read())
 ```

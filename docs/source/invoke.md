@@ -30,6 +30,8 @@ invoked for your command.
 2. You can utilize the explicit `invoke=function` argument:
 
    ```python
+   from __future__ import annotations
+
    def function(example: Example):
        print(example.foo)
 
@@ -56,26 +58,9 @@ invoked for your command.
        print(example.foo)
    ```
 
-   The primary benefit of using string references, especially in large
-   applications is import speed. This style enables you to decouple the definition
-   of a CLI's shape from the code that is called for a given CLI command.
-   By using this style, the import to e.g. `foo.bar.function` is deferred
-   until that specific command is selected.
-
-   With this pattern it is possible to avoid **all** imports to your project's code
-   at runtime to ensure optimal time-to-helptext and (depending on your project's
-   structure) potentially avoid importing large swathes of your project on a given
-   CLI invocation.
-
-   ```{note}
-   This is equally true in other libraries, and was a significant consideration during
-   cappa's creation. For example with `click`, a naive CLI implementation will result
-   in **all** code that the CLI depends on being imported, even to display help text.
-
-   The equivalent solution for a click application is to inline all imports into the function
-   handlers themselves. This can certainly work, but then can also cause issues when paired
-   with features like Enum-based `choices` or `type` arguments.
-   ```
+   This defers importing `foo.bar.function` until that specific command is
+   selected, which can substantially reduce startup time in large applications.
+   See [Implicit invoke imports](#implicit-invoke-imports) for more detail.
 
 4. In simple cases, you can forgo classes entirely in favor of functions.
 
@@ -85,7 +70,7 @@ invoked for your command.
    def cli(foo: int):
        return foo + 1
 
-   result = cappa.invoke(cli)
+   result = cappa.invoke(cli, argv=["1"])
    ```
 
    Such a CLI is exactly equivalent to a CLI defined as a dataclass with the
@@ -129,16 +114,35 @@ class Example:
     ...
 ```
 
-This can help to solve an issue that can be somewhat endemic to `click`
-applications. Namely, that the act of describing the CLI shape forces the
-programmer to transitively import all of the code that the CLI might ever
-reference in any of its subcommands, regardless of whether they're actually
-called in the actual command selected.
+The primary benefit of using string references, especially in large
+applications is import speed. This style enables you to decouple the definition
+of a CLI's shape from the code that is called for a given CLI command.
+By using this style, the import to e.g. `foo.bar.function` is deferred
+until that specific command is selected.
 
-The usual approach, in click, is to inline imports into the click handler, thus
-achieving the same thing. With cappa, it's much the same thing, except for the
-inversion of control. The dynamic import is performed inside the `invoke` call,
-which is mostly just a net reduction in boilerplate.
+With this pattern it is possible to avoid **all** imports to your project's code
+at runtime to ensure optimal time-to-helptext and (depending on your project's
+structure) potentially avoid importing large swathes of your project on a given
+CLI invocation.
+
+```{note}
+The way most other CLI libraries are designed, a naive (and very common!)
+implementation will result that simply defining the CLI shape will transitively
+import all code reachable by the API, regardless of the selected command.
+
+In argparse, you can describe the shape in isolation, but its up to the user to
+import/dispatch based on which command was selected. In click/typer, the decorator
+based design will tend to result in all code needing to be imported in order to define
+the CLI shape at all.
+
+In both cases, you can inline imports to bypass the issue, but in both cases, it
+will result in a significant amount churn throughout the code, and is more likely
+to be accidentally reintroduced by unsuspecting future changes. This was a
+significant consideration during cappa's creation, from poor prior experience with click.
+
+With cappa, swapping to string reference-based lazy imports is both localized
+to the CLI shape's definition, and should result a net reduction in lines of code.
+```
 
 ## Invoke Dependencies
 
@@ -160,10 +164,13 @@ These objects include:
   command/subcommand. For example:
 
   ```python
+  from __future__ import annotations
+
   def foo(command: Example, subcmd: SubExample):
       ...
 
-  @dataclass(invoke=foo)
+  @cappa.command(invoke=foo)
+  @dataclass
   class SubExample:
       ...
 
@@ -185,6 +192,8 @@ These objects include:
   a number of separate subcommands. For example,
 
   ```python
+  from cappa import Self
+
   def invoke(self: Self):
       print(self)
 
@@ -224,8 +233,8 @@ explicit or implicit dependencies. This allows recursively building up a depende
 hierarchy.
 ```
 
-```python
-from typing_extensions import Annotated
+```python notest
+from typing import Annotated
 from cappa import Dep
 
 # No more dependencies, ends the dependency chain.
@@ -267,8 +276,8 @@ Generator functions can be used as implicit context managers. This can be useful
 for certain kinds of dependencies which require some kind of
 shutdown/post-action.
 
-```python
-from typing_extensions import Annotated
+```python notest
+from typing import Annotated
 from cappa import Dep
 import sqlalchemy
 
@@ -365,7 +374,7 @@ def invocable_function(foo: Annotated[int, Dep(foo)]):
 You can either override the dep with another, "stub" dep by explicitly wrapping
 the value with a `Dep`
 
-```python
+```python notest
 def stub_dep():
     return 4
 
@@ -375,9 +384,11 @@ cappa.invoke(Command, deps={foo: Dep(stub_dep)})
 Or you can directly provide a literal stub value for the dep, by providing the
 value without a wrapping `Dep`.
 
-```python
+```python notest
 cappa.invoke(Command, deps={foo: 4})
 ```
+
+See [Testing](./testing.md) for how `CommandRunner` makes use of this in tests.
 
 ### Unfulfilled Dependencies
 

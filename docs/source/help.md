@@ -14,17 +14,21 @@ If none of the above sources produce help text, no description will be rendered.
 
 ### Explicit `help=`
 
-All of `Command`, `Subcommand`, and `Arg` accept a `help` argument, which will
+Both `Command` and `Arg` accept a `help` argument, which will
 take priority over any other existent form of help text inference.
 
 ```python
 from typing import Annotated
 import cappa
 
+@cappa.command(help='Sub help')
+@dataclass
+class Sub: ...
+
 @cappa.command(help='Command help')
 class Command:
-    arg: Annotated[str, Arg(help='Arg help')]
-    arg: Annotated[Sub, cappa.Subcommand(help='Subcommand help')]
+    arg: Annotated[str, cappa.Arg(help='Arg help')]
+    sub: Annotated[Sub, cappa.Subcommand]
 ```
 
 ### PEP-727 `Doc` annotation
@@ -96,15 +100,6 @@ formatting.
   docstring
 
 ```python
-from typing import Annotated
-import cappa
-
-@cappa.command
-class Command:
-    arg: Annotated[str, Doc('Arg help')]
-```
-
-```python
 class Example:
     """Example CLI.
 
@@ -153,6 +148,7 @@ You can customize this, by altering the default `help_formatter`:
 ```python
 from cappa import parse, HelpFormatter
 
+@dataclass
 class Command:
     ...
 
@@ -163,7 +159,7 @@ parse(Command, help_formatter=HelpFormatter(default_format="(Default `{default}`
 
 The default `arg_format` is:
 
-```python
+```python notest
     arg_format: ArgFormat = (
         Markdown("{help}"),
         Markdown("{choices}"),
@@ -192,18 +188,19 @@ The rendered help text will be will (by default) look like: `Foo. Valid options:
   ```python
   from cappa import parse, HelpFormatter, Arg
   
+  @dataclass
   class Command:
       foo: Annotated[str, Arg(help="Help text.", deprecated=True)] = "foo"
   
   def deprecated(arg: Arg) -> str | None:
       if arg.deprecated:
-          return "Deprecrated"
+          return "Deprecated"
       return None
   
-  parse(Command, help_formatter=HelpFormatter(arg_format=("{default}", "{help}", deprecated))
+  parse(Command, help_formatter=HelpFormatter(arg_format=("{default}", "{help}", deprecated)))
   ```
   
-  Resulting in something like `(Default: foo) Help text. Deprecrated`.
+  Resulting in something like `(Default: foo) Help text. Deprecated`.
 
 * A sequence: Of any of the above. Sequences will be joined together with an empty
   space.

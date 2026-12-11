@@ -58,9 +58,8 @@ a single entrypoint.
   transitively import your whole codebase in order to describe the state of the
   CLI itself.
 
-  - `Cappa` allows you to define the CLI in a way where you **could** define the
-    CLI shape/calls in complete isolation with no (lazy) imports to the rest of
-    your code.
+  - `Cappa` allows you to define the CLI shape in isolation, deferring imports of
+    the code it calls (see [invoke imports](./invoke.md#implicit-invoke-imports)).
 
 - The Click "Context" appears to be its only mechanism for providing
   non-argument dependencies to commands/subcommands. And `pass_context` (and the
@@ -107,10 +106,9 @@ time of writing).
 ## Why not argparse?
 
 The imperative style of argparse can just be tedious to read/write, and hard to
-intuit what the shape of the resultant CLI will look like. `Cappa` currently
-uses argparse as the underlying argument parsing library, because it is the most
-straightforward, maintained, python library for building this sort of
-declarative system upon.
+intuit what the shape of the resultant CLI will look like. `Cappa` was
+originally built on argparse, and still offers an argparse
+[backend](backends.md), but now ships its own parser by default.
 
 With argparse you lose the useful aspect of click's functional composability.
 Argparse's API is relatively complex (especially when dealing with subcommands),

@@ -24,13 +24,13 @@ class Example:
     @cappa.command
     def add(self, other: int) -> int:
         """Add two numbers."""
-        return self.arg + some_dep
+        return self.arg + other
 
     @cappa.command(help="Subtract two numbers")
     def subtract(self, other: int) -> int:
         return self.arg - other
 
-cappa.invoke(Example)
+cappa.invoke(Example, argv=["1", "add", "2"])
 ```
 
 ```{note}

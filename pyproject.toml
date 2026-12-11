@@ -27,6 +27,7 @@ annotated-types = ["annotated-types >= 0.4.0"]
 [dependency-groups]
 dev = [
     "pytest >=8.1.1,<9",
+    "pytest-markdown-docs >= 0.6",
     "coverage >= 7.3.0",
     "mypy >= 1.0.0",
     "pyright >= 1.1.398",

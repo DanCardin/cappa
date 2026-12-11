@@ -48,8 +48,8 @@ import cappa
 
 def config() -> dict:
     return {
-        "env": os.getenv("ENV")
-        "foo": os.getenv("FOO")
+        "env": os.getenv("ENV"),
+        "foo": os.getenv("FOO"),
     }
 
 
@@ -64,7 +64,7 @@ class CLI:
 In your tests, you've decided you want to hard-code a specific alternative
 `config` value. You could define a pytest fixture like so:
 
-```python
+```python notest
 import pytest
 from cappa.testing import CommandRunner
 
@@ -77,8 +77,8 @@ def runner():  # Note `runner` could itself depend on other fixtures, in more co
 # OR
 def stub_config() -> dict:
     return {
-        "env": "test"
-        "foo": "bar"
+        "env": "test",
+        "foo": "bar",
     }
 
 @pytest.fixture
@@ -89,7 +89,7 @@ def runner():
 Then your tests will be able to omit most configuration, except for the item
 under test:
 
-```python
+```python notest
 def test_foo(runner: CommandRunner):
     runner.invoke('name!')
 ```

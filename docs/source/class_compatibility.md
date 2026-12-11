@@ -1,7 +1,7 @@
 # Dataclasses/Pydantic/Attrs
 
 All of the documentation uses `dataclasses` specifically, because it is built
-into the standard library since python 3.7.
+into the standard library.
 
 With that said, any dataclass-like class description pattern should be able to
 be supported with relatively little effort. Today Cappa ships with adapters for:
@@ -18,9 +18,10 @@ the above libraries is used to infer CLI defaults.
 
 You can opt to `@cappa.command(...)` with or without the double-decorator.
 
-```python
+```python notest
 @cappa.command(...)
 @dataclass
+class Example: ...
 ```
 
 `@cappa.command(...)` works without the `@dataclass` decorator at runtime,
