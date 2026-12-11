@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import re
+import string
 import sys
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any, List, TextIO, Union
 
 if TYPE_CHECKING:
@@ -211,8 +214,14 @@ class Output:
         }
 
         context = {"short_help": None, "help": None, **context}
+
+        # Rendering is expensive (`help`, in particular, is the full help table), so
+        # only render the values that the format string actually references.
+        used = _format_fields(format)
         rendered_context = {
-            k: rich_to_ansi(console, v) if v else "" for k, v in context.items()
+            k: rich_to_ansi(console, v) if v else ""
+            for k, v in context.items()
+            if k in used
         }
         final_context = {**inner_context, **rendered_context}
 
@@ -223,6 +232,15 @@ class Output:
             return
 
         console.print(message, overflow="ignore", crop=False)
+
+
+@lru_cache(maxsize=None)
+def _format_fields(format: str) -> frozenset[str]:
+    return frozenset(
+        re.split(r"[.\[]", name, maxsplit=1)[0]
+        for _, name, _, _ in string.Formatter().parse(format)
+        if name
+    )
 
 
 def _make_console(file: TextIO) -> Console:

@@ -174,6 +174,9 @@ def backend(
     return parser, command, result
 
 
+backend.supports_completion = False  # type: ignore[attr-defined]  # pyright: ignore
+
+
 def create_parser(
     command: FinalCommand[Any], output: Output, prog: str
 ) -> argparse.ArgumentParser:

@@ -19,18 +19,20 @@ from cappa.arg import Arg, ArgAction, FinalArg, Group, NumArgs
 from cappa.destructure import Destructured
 
 # isort: split
-from cappa import argparse
 from cappa.parser import backend
 
 if TYPE_CHECKING:
+    from cappa import argparse as argparse
     from cappa.inputs import Confirm as Confirm
     from cappa.inputs import Prompt as Prompt
 
-# `Prompt` and `Confirm` subclass `rich.prompt` types, so are imported on first access
-# to avoid importing rich as a side effect of `import cappa`.
+# `Prompt` and `Confirm` subclass `rich.prompt` types, and `argparse` is only needed
+# for the argparse backend, so they are imported on first access to avoid paying for
+# them as a side effect of `import cappa`.
 _LAZY_IMPORTS = {
     "Prompt": ("cappa.inputs", "Prompt"),
     "Confirm": ("cappa.inputs", "Confirm"),
+    "argparse": ("cappa.argparse", None),
 }
 
 
@@ -39,7 +41,8 @@ def __getattr__(name: str) -> object:
         import importlib
 
         module_name, attr = _LAZY_IMPORTS[name]
-        value = getattr(importlib.import_module(module_name), attr)
+        module = importlib.import_module(module_name)
+        value = module if attr is None else getattr(module, attr)
         globals()[name] = value
         return value
     raise AttributeError(f"module 'cappa' has no attribute {name!r}")

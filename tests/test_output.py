@@ -124,3 +124,24 @@ def test_output_formatting_complex_rich_object(capsys: Any, backend: Backend):
         └─────┴─────┘!
         """
     )
+
+
+class ExplodingRenderable:
+    """A renderable which fails if it is ever rendered."""
+
+    def __rich_console__(self, console: Any, options: Any):
+        raise AssertionError("Unreferenced format context must not be rendered.")
+
+
+def test_output_only_renders_referenced_format_context(capsys: Any):
+    output = cappa.Output()
+    output.output(cappa.Exit("message"), help=ExplodingRenderable(), short_help="short")
+
+    assert capsys.readouterr().out == "message\n"
+
+
+def test_output_renders_referenced_format_context(capsys: Any):
+    output = cappa.Output(output_format="{short_help}: {message} ({help.__class__})")
+    output.output(cappa.Exit("message"), help="the help", short_help="short")
+
+    assert capsys.readouterr().out == "short: message (<class 'str'>)\n"

@@ -17,7 +17,7 @@ from typing import (
 
 from typing_extensions import dataclass_transform
 
-from cappa import argparse, parser
+from cappa import parser
 from cappa.arg import DEFAULT_PREFIX_CHARS, Arg, ArgAction, Empty, FinalArg, Group
 from cappa.class_inspect import detect
 from cappa.command import Alias, Command, FinalCommand
@@ -704,7 +704,7 @@ def collect(
     ).collect(registry=registry, state=state)
 
     concrete_backend = _coalesce_backend(backend)
-    if concrete_backend is argparse.backend:  # pyright: ignore
+    if not getattr(concrete_backend, "supports_completion", True):
         completion = False
 
     help_arg = create_help_arg(help, command.prefix_chars)

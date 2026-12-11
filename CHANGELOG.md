@@ -14,6 +14,8 @@
 - perf: pre-build ParseContext lookup maps as FinalCommand cached_property
 - perf: cache isgeneratorfunction result per code object; bypass contextmanager in Resolved.call()
 - perf: cache ArgAction membership sets as module-level frozensets
+- perf: Avoid cost of imports when unused.
+- perf: Avoid paying the cost of annotated_types when not used.
 
 ## 0.34
 

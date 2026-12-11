@@ -145,3 +145,35 @@ def test_default_help_does_not_import_markdown():
         print(any(m in sys.modules for m in ("rich.markdown", "markdown_it", "pygments")))
     """)
     assert output.splitlines()[-1] == "False"
+
+
+def test_import_and_parse_do_not_import_annotated_types():
+    assert (
+        run_python("""
+        import sys
+        from dataclasses import dataclass
+
+        import cappa
+
+        @dataclass
+        class Args:
+            foo: int = 1
+
+        cappa.parse(Args, argv=["2"])
+        print("annotated_types" in sys.modules)
+    """)
+        == "False"
+    )
+
+
+def test_argparse_backend_is_imported_lazily():
+    assert (
+        run_python("""
+        import sys
+        import cappa
+        before = "argparse" in sys.modules or "cappa.argparse" in sys.modules
+        backend = cappa.argparse.backend
+        print(before, "cappa.argparse" in sys.modules, backend.__module__)
+    """)
+        == "False True cappa.argparse"
+    )

@@ -27,6 +27,12 @@ CappaCapable = Union["InvokeCallable[T]", Type[T], "Command[T]"]
 
 
 class Backend(Protocol):
+    """A callable which parses `argv` into the raw (field name to value) result.
+
+    A backend which cannot support completion may set a `supports_completion = False`
+    attribute on itself, which disables the `--completion` flag. Absent, it defaults to `True`.
+    """
+
     def __call__(
         self,
         command: FinalCommand[T],

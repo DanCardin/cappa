@@ -7,6 +7,7 @@ If the library is not installed this module is a no-op.
 
 from __future__ import annotations
 
+import sys
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Callable, Iterator
 
@@ -15,13 +16,7 @@ from cappa.type_view import TypeView
 annotated_types_bases = ()
 
 if TYPE_CHECKING:
-    import annotated_types
-
-else:
-    try:
-        import annotated_types
-    except ImportError:  # pragma: no cover
-        annotated_types = None
+    pass
 
 
 def collect_validators(type_view: TypeView[Any]) -> list[Callable[[Any], Any]]:
@@ -30,8 +25,10 @@ def collect_validators(type_view: TypeView[Any]) -> list[Callable[[Any], Any]]:
     Each validator accepts the already-parsed value, raises `ValueError` on
     constraint violation, and returns the value unchanged on success.
     """
-    if not annotated_types:
-        return []  # pragma: no cover
+    # Annotations can only contain annotated-types metadata if it was already imported,
+    # so there's no need to pay for importing it ourselves.
+    if "annotated_types" not in sys.modules:
+        return []
 
     validators: list[Callable[[Any], Any]] = []
     for meta in type_view.metadata:
@@ -40,6 +37,8 @@ def collect_validators(type_view: TypeView[Any]) -> list[Callable[[Any], Any]]:
 
 
 def yield_validators(meta: Any) -> Iterator[Callable[[Any], Any]]:
+    import annotated_types
+
     # Expand Annotated type aliases (e.g. annotated_types.IsDigits, LowerCase, UpperCase)
     # which are Annotated[TypeVar, Predicate(...)] rather than BaseMetadata instances.
     if hasattr(meta, "__metadata__"):
