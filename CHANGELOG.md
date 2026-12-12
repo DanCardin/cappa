@@ -3,6 +3,7 @@
 ## 0.35
 
 ### 0.35.0
+- feat: Add `--completion install` to write shell completion source to the shell's standard per-user location.
 - chore: Drop support for python 3.8 and 3.9.
 - chore: Add python 3.15 support (requires `typing-extensions >= 4.16.0` there).
 - fix: Keep factory-created method subcommands isolated from eachother.

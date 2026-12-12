@@ -1,8 +1,21 @@
+import os
+from pathlib import Path
+
 from cappa.completion.types import ShellHandler
+
+
+def _xdg(variable: str, default: str) -> Path:
+    return Path(os.environ.get(variable) or Path.home() / default)
+
 
 shells = [
     ShellHandler(
         "bash",
+        install_path=lambda prog: _xdg("XDG_DATA_HOME", ".local/share")
+        / "bash-completion"
+        / "completions"
+        / prog,
+        install_note="Requires the `bash-completion` package. Restart your shell to enable it.",
         template="""\
 _%(safe_prog_name)s_completion() {
     local IFS=$'\\n' local response
@@ -30,6 +43,11 @@ _%(safe_prog_name)s_completion_setup;
     ),
     ShellHandler(
         "zsh",
+        install_path=lambda prog: Path.home() / ".zfunc" / f"_{prog}",
+        install_note=(
+            "Ensure `~/.zfunc` is on your `fpath` before `compinit` runs "
+            "(e.g. `fpath+=~/.zfunc` in `~/.zshrc`), then restart your shell."
+        ),
         template="""\
 #compdef %(prog_name)s
 
@@ -58,6 +76,11 @@ fi
     ),
     ShellHandler(
         "fish",
+        install_path=lambda prog: _xdg("XDG_CONFIG_HOME", ".config")
+        / "fish"
+        / "completions"
+        / f"{prog}.fish",
+        install_note="Restart your shell to enable it.",
         template="""\
 function _%(safe_prog_name)s_completion
     set -l response (env COMPLETION_LINE=(commandline -cp) COMPLETION_LOCATION=(math (commandline -C) + 1) \

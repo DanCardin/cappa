@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from typing import TYPE_CHECKING, Any
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Callable
 
 if TYPE_CHECKING:
     from cappa.arg import Arg
@@ -12,6 +13,10 @@ if TYPE_CHECKING:
 class ShellHandler:
     name: str
     template: str
+    # Where `--completion install` writes the generated source, given the program name.
+    install_path: Callable[[str], Path]
+    # Any manual step the user still needs to take, after the file has been written.
+    install_note: str
 
     def backend_template(self, prog: str, arg: Arg[Any]) -> str:
         safe_name = re.sub(r"\W*", "", prog.replace("-", "_"), flags=re.ASCII)

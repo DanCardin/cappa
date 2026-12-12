@@ -97,9 +97,9 @@ def create_completion_arg(
     if isinstance(completion, bool):
         completion = Arg(
             long=["completion"],
-            choices=["generate", "complete"],
+            choices=["generate", "install", "complete"],
             group=Group(2, "Help", section=2),
-            help="Use `--completion generate` to print shell-specific completion source.",
+            help="Use `--completion generate` to print shell-specific completion source, or `--completion install` to install it.",
             action=ArgAction.completion,
         )
 

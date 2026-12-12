@@ -41,7 +41,8 @@ def test_argument_name(capsys: Any):
           Help
             [-h, --help]               Show this message and exit.
             [--completion COMPLETION]  Use --completion generate to print shell-specific
-                                       completion source. Valid options: generate,
+                                       completion source, or --completion install to
+                                       install it. Valid options: generate, install,
                                        complete.
         """
     )
