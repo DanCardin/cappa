@@ -5,6 +5,7 @@
 ### 0.35.0
 - feat: Add `--completion install` to write shell completion source to the shell's standard per-user location.
 - fix: Write `--completion generate`/`complete` output verbatim, rather than through rich markup/wrapping, which corrupted the zsh script and long completion descriptions.
+- fix: The generated fish completion script offered each option's description as the candidate, instead of the option itself.
 - chore: Drop support for python 3.8 and 3.9.
 - chore: Add python 3.15 support (requires `typing-extensions >= 4.16.0` there).
 - fix: Keep factory-created method subcommands isolated from eachother.

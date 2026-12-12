@@ -92,7 +92,7 @@ function _%(safe_prog_name)s_completion
         if test $value[1] = "file"
             __fish_complete_path
         else
-            echo $value[2]
+            printf '%%s\\t%%s\\n' $value[1] $value[2]
         end
     end
 end

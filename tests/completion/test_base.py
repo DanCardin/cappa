@@ -305,3 +305,22 @@ def test_complete_output_is_verbatim(monkeypatch: pytest.MonkeyPatch, capsys: An
         "--help",
         "--completion",
     ]
+
+
+def test_fish_script_emits_value_and_description(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+):
+    """Fish expects `value<TAB>description`: the value (not the description) must be the candidate."""
+
+    @dataclass
+    class Args:
+        value: str
+
+    monkeypatch.setattr("cappa.completion.base.ancestor_process_names", _no_ancestors)
+    monkeypatch.setenv("SHELL", "/usr/bin/fish")
+
+    with pytest.raises(SystemExit):
+        cappa.parse(Args, argv=["--completion", "generate"], backend=backend)
+
+    out = capsys.readouterr().out
+    assert "printf '%s\\t%s\\n' $value[1] $value[2]" in out
