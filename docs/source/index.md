@@ -32,6 +32,7 @@ Completions <completion>
 Console Output and Exiting <output>
 Parser Backends (Cappa/Argparse) <backends>
 Testing <testing>
+Benchmarks <benchmarks>
 Function/Method Based Commands <functions_and_methods>
 Examples (vs click/typer/argparse) <examples/index>
 ```

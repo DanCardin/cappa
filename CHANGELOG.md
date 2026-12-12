@@ -16,6 +16,7 @@
 - perf: cache ArgAction membership sets as module-level frozensets
 - perf: Avoid cost of imports when unused.
 - perf: Avoid paying the cost of annotated_types when not used.
+- perf: Add cross library benchmarks of a real example.
 
 ## 0.34
 

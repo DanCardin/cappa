@@ -55,6 +55,10 @@ jobs:
       - name: Run tests
         run: make test
 
+      - name: Test docs snippets
+        run: make test-docs
+        if: ${{ matrix.python-version == '3.12' }}
+
       - name: Install dependencies
         run: make install-lowest
 

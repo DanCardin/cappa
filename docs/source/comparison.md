@@ -152,6 +152,23 @@ additional configuration data, there's only so much it can support.
 
 Otherwise it seems very similarly inspired and thus looks rather nice.
 
+## [Cyclopts](https://github.com/BrianPugh/cyclopts)?
+
+Cyclopts describes itself as what Typer should have been, and it addresses much of the
+same criticism: richer type support (including unions), docstring-derived help, and its
+own parser rather than being built on click. It also offers config file and environment
+variable sources, and shell completion.
+
+It does seem to have a number of similar behaviors that dont appeal to me about click, (for example,
+taking over the function when called by default) but it also seems to be wildly more configurable
+as to such behaviors than either Click/Typer.
+
+The main difference is the declaration style. Cyclopts is function-first, where a
+command is a function whose signature describes the CLI (like Click/Typer). Cappa is class-first,
+where the CLI is a dataclass-like shape, with functions as an option via
+`invoke`. Cyclopts **does** have a dataclass-mode and Cappa **does** have a function mode, so they can
+approximate eachother's styles although they do ultimately feel quite different in practice.
+
 ### Pydantic-based options
 
 I hope it should be uncontroversial to say that either option are a clear subset of
