@@ -280,7 +280,16 @@ class FinalSubcommand(Subcommand):
         return delimiter.join(self.names())
 
     def completion(self, partial: str):
-        return [Completion(o) for o in self.all_visible_names() if partial in o]
+        completions: list[Completion] = []
+        for name in self.names():
+            help = self.options[name].help
+            candidates = [name, *(a.name for a in self.visible_aliases_for(name))]
+            completions.extend(
+                Completion(candidate, help=help)
+                for candidate in candidates
+                if partial in candidate
+            )
+        return completions
 
 
 def _build_value_options(

@@ -132,5 +132,7 @@ def format_completions(*completions: Completion | FileCompletion) -> str | None:
     result: list[str] = []
     for item in completions:
         item = cast(Completion, item)
-        result.append(f"{item.value}:{item.description}")
+        # Completions are line-oriented, so a multi-line description must be collapsed.
+        description = " ".join(item.description.split())
+        result.append(f"{item.value}:{description}")
     return "\n".join(result)
