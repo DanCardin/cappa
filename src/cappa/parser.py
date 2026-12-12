@@ -24,7 +24,7 @@ from cappa.arg import (
 from cappa.command import Alias, Command, FinalCommand
 from cappa.completion.types import Completion, FileCompletion
 from cappa.invoke.base import fulfill_deps
-from cappa.output import Exit, HelpExit, Output
+from cappa.output import Exit, HelpExit, Output, RawExit
 from cappa.subcommand import FinalSubcommand
 from cappa.typing import T
 
@@ -115,7 +115,7 @@ def backend(
 
         if provide_completions:
             completions = format_completions(*e.completions)
-            raise Exit(completions, code=0)
+            raise RawExit(completions, code=0)
 
         execute(command, prog, e.value, cast(Arg[Any], e.arg), output=output)
 

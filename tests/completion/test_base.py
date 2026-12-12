@@ -7,11 +7,14 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
+from typing_extensions import Annotated
 
 import cappa
 from cappa.completion.base import ancestor_process_names
 from cappa.parser import backend
 from tests.utils import parse
+
+LONG_HELP = "A very long description of the option, " * 4 + "see [docs] for details."
 
 
 def _no_ancestors() -> list[str]:
@@ -253,3 +256,52 @@ def test_ancestor_process_names_without_ps(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr("subprocess.run", run)
 
     assert list(ancestor_process_names()) == []
+
+
+def test_generate_output_is_verbatim(monkeypatch: pytest.MonkeyPatch, capsys: Any):
+    """The script is written as-is: no rich markup (`[args]`) or wrapping at the console width."""
+
+    @dataclass
+    class Args:
+        value: str
+
+    monkeypatch.setattr("cappa.completion.base.ancestor_process_names", _no_ancestors)
+    monkeypatch.setenv("SHELL", "/bin/zsh")
+
+    with pytest.raises(SystemExit) as e:
+        cappa.parse(Args, argv=["--completion", "generate"], backend=backend)
+
+    assert e.value.code == 0
+
+    out = capsys.readouterr().out
+    assert "$+commands[args]" in out
+    assert (
+        'completions=("${(@f)$(env COMPLETION_LINE="${words[*]}" COMPLETION_LOCATION=$((CURRENT)) '
+        'args --completion=complete)}")'
+    ) in out
+
+
+def test_complete_output_is_verbatim(monkeypatch: pytest.MonkeyPatch, capsys: Any):
+    """Each completion is exactly one line, regardless of help length or `[markup]`-like text."""
+
+    @dataclass
+    class Args:
+        first: Annotated[bool, cappa.Arg(help=LONG_HELP)] = False
+        second: bool = False
+
+    monkeypatch.setenv("COMPLETION_LINE", "args --")
+    monkeypatch.setenv("COMPLETION_LOCATION", "2")
+
+    with pytest.raises(SystemExit) as e:
+        cappa.parse(Args, argv=["--completion", "complete"], backend=backend)
+
+    assert e.value.code == 0
+
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == f"--first:{LONG_HELP} (Default: False)"
+    assert [line.split(":")[0] for line in lines if line.startswith("--")] == [
+        "--first",
+        "--second",
+        "--help",
+        "--completion",
+    ]

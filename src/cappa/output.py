@@ -56,6 +56,14 @@ class HelpExit(Exit):
         self.message = message
 
 
+class RawExit(Exit):
+    """An `Exit` whose message is written verbatim.
+
+    Unlike a plain `Exit`, the message is not subject to rich markup, wrapping, or styling, which
+    would otherwise corrupt output that is consumed by a program (e.g. shell completion source).
+    """
+
+
 output_format: str = "{message}"
 error_format: str = "{short_help}\n\n[red]Error[/red]: {message}"
 error_format_without_short_help: str = "[red]Error[/red]: {message}"
@@ -145,6 +153,11 @@ class Output:
         short_help: Displayable | None = None,
     ):
         """Print a `cappa.Exit` object to the appropriate console."""
+        if isinstance(e, RawExit):
+            if e.message is not None:
+                self.output_console.out(str(e.message), highlight=False)
+            return
+
         if e.code == 0:
             self.output(e, help=help, short_help=short_help)
         else:

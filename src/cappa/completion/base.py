@@ -9,7 +9,7 @@ from cappa.arg import Arg
 from cappa.command import FinalCommand
 from cappa.completion.shells import available_shells
 from cappa.completion.types import ShellHandler
-from cappa.output import Exit, Output
+from cappa.output import Exit, Output, RawExit
 from cappa.parser import Completion, FileCompletion, backend
 
 
@@ -26,7 +26,7 @@ def execute(
             raise Exit("Unknown shell", code=1)
 
         if action == "generate":
-            raise Exit(shell.backend_template(prog, arg), code=0)
+            raise RawExit(shell.backend_template(prog, arg), code=0)
 
         raise install(shell, prog, arg)
 
