@@ -41,8 +41,9 @@ Usage: todo [-h] [--completion COMPLETION]
   Help
     [-h, --help]               Show this message and exit.
     [--completion COMPLETION]  Use --completion generate to print
-                               shell-specific completion source. Valid
-                               options: generate, complete.
+                               shell-specific completion source, or
+                               --completion install to install it. Valid
+                               options: generate, install, complete.
 
 $ python todo.py
 Todo()

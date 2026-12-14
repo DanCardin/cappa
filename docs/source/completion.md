@@ -24,12 +24,36 @@ Currently supported shells for completions include:
 Submissions for additional shell support is very welcome.
 ```
 
-`--completion generate` outputs `$SHELL`-specific source to power the
-completions for the CLI A user of your CLI needs to redirect to the appropriate
-default location for completions for that shell.
+### Shell detection
 
-Alternatively they can write it to an arbitrary location and source the
-resultant file in their shell-rc file, although this is not recommended!
+`generate` and `install` target the shell you are currently running, which is found by
+inspecting the parent processes of the CLI (using `ps`). Where that is unavailable, or no
+known shell is found, `$SHELL` (your login shell) is used instead.
+Completion **requests** (`--completion complete`) do not detect a shell at all.
+
+### Installing
+
+```bash
+mycli --completion install
+```
+
+`--completion install` writes the `$SHELL`-specific completion source to that
+shell's conventional per-user location, and prints where it went:
+
+- Bash: `$XDG_DATA_HOME/bash-completion/completions/mycli` (defaults to
+  `~/.local/share`). Requires the `bash-completion` package.
+- Zsh: `~/.zfunc/_mycli`. `~/.zfunc` must be on your `fpath` before `compinit`
+  runs, e.g. `fpath+=~/.zfunc` in `~/.zshrc`.
+- Fish: `$XDG_CONFIG_HOME/fish/completions/mycli.fish` (defaults to
+  `~/.config`).
+
+Installation never edits your shell-rc files. Re-running it overwrites the
+previously installed file. Restart your shell afterwards.
+
+### Generating
+
+`--completion generate` instead outputs the `$SHELL`-specific source to stdout,
+if you would rather put it somewhere else yourself.
 
 ```bash
 mycli --completion generate > ~/.mycli.sh
