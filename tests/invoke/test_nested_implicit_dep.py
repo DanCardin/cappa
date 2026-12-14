@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Union
-
-from typing_extensions import Annotated
+from typing import Annotated
 
 import cappa
 from tests.utils import Backend, backends, invoke
@@ -26,7 +24,7 @@ class Subcommand:
 @cappa.command(invoke=lambda: 4)
 @dataclass
 class TopLevelCommand:
-    cmd: Annotated[Union[Subcommand, None], cappa.Subcommand] = None
+    cmd: Annotated[Subcommand | None, cappa.Subcommand] = None
 
 
 @backends

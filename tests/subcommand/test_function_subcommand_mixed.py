@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Annotated
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import Backend, backends, invoke, parse

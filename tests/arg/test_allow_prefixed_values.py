@@ -2,10 +2,9 @@ from __future__ import annotations
 
 import dataclasses
 from dataclasses import dataclass
-from typing import List
+from typing import Annotated
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import CapsysOutput, parse
@@ -53,7 +52,7 @@ def test_double_dash_not_a_value():
     @dataclass
     class Cmd:
         foo: Annotated[str, cappa.Arg(long=True, allow_prefixed_values=True)]
-        rest: Annotated[List[str], cappa.Arg(num_args=-1)]
+        rest: Annotated[list[str], cappa.Arg(num_args=-1)]
 
     assert parse(Cmd, "--foo", "-x", "--", "--a") == Cmd(foo="-x", rest=["--a"])
 
@@ -62,7 +61,7 @@ def test_multiple_values():
     @dataclass
     class Cmd:
         foo: Annotated[
-            List[str],
+            list[str],
             cappa.Arg(long=True, num_args=2, allow_prefixed_values=True),
         ]
 
@@ -89,7 +88,7 @@ def test_double_dash_not_consumed_as_pending_value():
                 allow_prefixed_values=True,
             ),
         ] = None
-        rest: Annotated[List[str], cappa.Arg(num_args=-1)] = dataclasses.field(
+        rest: Annotated[list[str], cappa.Arg(num_args=-1)] = dataclasses.field(
             default_factory=lambda: []
         )
 

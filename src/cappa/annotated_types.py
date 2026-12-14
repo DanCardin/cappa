@@ -8,8 +8,9 @@ If the library is not installed this module is a no-op.
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable, Iterator
 from datetime import datetime
-from typing import TYPE_CHECKING, Any, Callable, Iterator
+from typing import TYPE_CHECKING, Any
 
 from cappa.type_view import TypeView
 

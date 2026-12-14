@@ -2,10 +2,9 @@ from __future__ import annotations
 
 import textwrap
 from dataclasses import dataclass
-from typing import Literal, Union
+from typing import Annotated, Literal
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import Backend, backends, parse
@@ -48,7 +47,7 @@ def test_invalid(backend: Backend):
 def test_unioned_literals(backend: Backend):
     @dataclass
     class ArgTest:
-        name: Union[Literal["one"], Literal["two"], Literal["three"], Literal[4]]
+        name: Literal["one"] | Literal["two"] | Literal["three"] | Literal[4]
 
     with pytest.raises(cappa.Exit) as e:
         parse(ArgTest, "thename", backend=backend)

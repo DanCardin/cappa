@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, TypedDict, Union
-
-from typing_extensions import Annotated
+from typing import Annotated, Any, TypedDict
 
 import cappa
 from cappa.output import Output
@@ -78,7 +76,7 @@ class Sub:
 
 @backends
 def test_subcommand(backend: Backend):
-    def function(sub: cappa.Subcommands[Union[Sub, None]] = None):
+    def function(sub: cappa.Subcommands[Sub | None] = None):
         assert sub is None
         return 6
 

@@ -16,7 +16,7 @@ __all__ = [
 ]
 
 
-@dataclasses.dataclass
+@dataclasses.dataclass(kw_only=True)
 class Field:
     name: str
     default: typing.Any | EmptyType = Empty

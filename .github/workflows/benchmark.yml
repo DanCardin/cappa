@@ -16,6 +16,8 @@ jobs:
 
     permissions:
       contents: write
+      # Needed for `comment-on-alert` to post on pull requests.
+      pull-requests: write
 
     env:
       UV_CACHE_DIR: /tmp/.uv-cache

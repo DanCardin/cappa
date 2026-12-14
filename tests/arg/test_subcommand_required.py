@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Union
+from typing import Annotated
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import Backend, backends, parse
@@ -12,7 +11,7 @@ from tests.utils import Backend, backends, parse
 
 @dataclass
 class Command:
-    subcmd: Annotated[Union[A, None], cappa.Subcommand(required=True)] = None
+    subcmd: Annotated[A | None, cappa.Subcommand(required=True)] = None
 
 
 @dataclass

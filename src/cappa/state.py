@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, Generic, TypedDict, TypeVar, Union, overload
+from typing import Any, Generic, TypedDict, TypeVar, overload
 
 
 class BaseTypedDict(TypedDict): ...
 
 
-S = TypeVar("S", bound=Union[Dict[str, Any], BaseTypedDict])
+S = TypeVar("S", bound=dict[str, Any] | BaseTypedDict)
 
 
 @dataclass

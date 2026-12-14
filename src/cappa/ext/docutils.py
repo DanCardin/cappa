@@ -4,7 +4,8 @@ import importlib
 import importlib.util
 import io
 import logging
-from typing import TYPE_CHECKING, Any, ClassVar, Sequence
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from rich.console import Console
 

@@ -1,8 +1,9 @@
 # type: ignore
 from __future__ import annotations
 
+from typing import Annotated
+
 import attr
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import Backend, backends, parse

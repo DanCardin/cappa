@@ -2,9 +2,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from typing import Union
-
-from typing_extensions import Annotated
+from typing import Annotated
 
 import cappa
 from cappa.parse import unpack_arguments
@@ -30,15 +28,15 @@ class Mapping:
 
 @dataclass
 class Args:
-    single: Annotated[
-        Union[Single, None], cappa.Arg(long=True, parse=unpack_arguments)
-    ] = None
+    single: Annotated[Single | None, cappa.Arg(long=True, parse=unpack_arguments)] = (
+        None
+    )
     double: Annotated[
-        Union[Double, None],
+        Double | None,
         cappa.Arg(long=True, num_args=2, parse=unpack_arguments),
     ] = None
     mapping: Annotated[
-        Union[Mapping, None],
+        Mapping | None,
         cappa.Arg(long=True, parse=[json.loads, unpack_arguments]),
     ] = None
 

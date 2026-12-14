@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, TypedDict
-
-from typing_extensions import Annotated
+from typing import Annotated, Any, TypedDict
 
 import cappa
 from cappa.default import ValueFrom

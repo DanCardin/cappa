@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Union
+from typing import Annotated
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import Backend, backends, parse
@@ -16,7 +15,7 @@ def test_sequence_unioned_with_scalar(backend: Backend):
 
     @dataclass
     class Args:
-        foo: Union[list[str], str]
+        foo: list[str] | str
 
     with pytest.raises(ValueError) as e:
         parse(Args, "--help", backend=backend)
@@ -34,7 +33,7 @@ def test_sequence_unioned_with_scalar_explicit_num_args(backend: Backend):
 
     @dataclass
     class Args:
-        foo: Annotated[Union[list[str], str], cappa.Arg(num_args=cappa.NumArgs(n=-1))]
+        foo: Annotated[list[str] | str, cappa.Arg(num_args=cappa.NumArgs(n=-1))]
 
     with pytest.raises(ValueError) as e:
         parse(Args, "--help", backend=backend)

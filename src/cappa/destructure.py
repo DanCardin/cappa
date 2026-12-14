@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import Any, Generic, TextIO, TypeVar
+from typing import Annotated, Any, Generic, TextIO, TypeVar
 
 from type_lens import TypeView
-from typing_extensions import Annotated
 
 from cappa.arg import DEFAULT_PREFIX_CHARS, FinalArg
 from cappa.default import Default
@@ -14,7 +13,7 @@ from cappa.registry import Registry, default_registry
 from cappa.state import State
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Destructure:
     """Collection for destructuring settings."""
 
@@ -70,7 +69,7 @@ T = TypeVar("T")
 Destructured = Annotated[T, Destructure()]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FinalDestructure(Destructure, Generic[T]):
     """Post-normalization representation of a destructured argument.
 

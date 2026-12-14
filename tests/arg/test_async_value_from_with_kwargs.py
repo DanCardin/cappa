@@ -2,8 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
-
-from typing_extensions import Annotated
+from typing import Annotated
 
 import cappa
 from cappa.default import ValueFrom

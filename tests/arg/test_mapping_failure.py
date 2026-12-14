@@ -2,10 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Union
+from typing import Annotated
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import Backend, backends, parse
@@ -31,7 +30,7 @@ def test_default(backend: Backend):
 def test_other_exception_types(backend: Backend):
     @dataclass
     class ArgTest:
-        path: Annotated[Union[Path, None], cappa.Arg(long=True)] = None
+        path: Annotated[Path | None, cappa.Arg(long=True)] = None
 
     result = parse(ArgTest, backend=backend)
     assert result.path is None

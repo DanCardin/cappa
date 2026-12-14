@@ -90,5 +90,5 @@ def names(partial: str) -> list[cappa.Completion]:
         if name.startswith(partial)
     ]
 
-cappa.Arg(..., completion=names)
+cappa.Arg(completion=names)
 ```

@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Union
+from typing import Annotated, Any
 
 import pytest
 from type_lens.type_view import TypeView
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import Backend, backends, parse
@@ -64,7 +63,7 @@ def test_parse_optional(backend: Backend):
 
     @dataclass
     class ArgTest:
-        numbers: Annotated[Union[int, None], cappa.Arg(parse=float)] = None
+        numbers: Annotated[int | None, cappa.Arg(parse=float)] = None
 
     result = parse(ArgTest, backend=backend)
     assert result == ArgTest()

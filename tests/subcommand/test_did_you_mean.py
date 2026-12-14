@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Union
+from typing import Annotated
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import parse
@@ -12,19 +11,17 @@ from tests.utils import parse
 
 @dataclass
 class RequiredMissingOne:
-    foo: Annotated[Union[str, None], cappa.Arg(long=True)] = None
+    foo: Annotated[str | None, cappa.Arg(long=True)] = None
 
 
 @dataclass
 class RequiredMissingTwo:
-    foo: Annotated[Union[str, None], cappa.Arg(long=True)] = None
+    foo: Annotated[str | None, cappa.Arg(long=True)] = None
 
 
 @dataclass
 class RequiredMissing:
-    subcommand: Annotated[
-        Union[RequiredMissingOne, RequiredMissingTwo], cappa.Subcommand
-    ]
+    subcommand: Annotated[RequiredMissingOne | RequiredMissingTwo, cappa.Subcommand]
 
 
 def test_has_possible_values():

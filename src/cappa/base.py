@@ -3,13 +3,11 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import inspect
+from collections.abc import Callable, Hashable, Sequence
 from dataclasses import replace
 from typing import (
     TYPE_CHECKING,
     Any,
-    Callable,
-    Hashable,
-    Sequence,
     TextIO,
     cast,
     overload,

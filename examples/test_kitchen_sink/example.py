@@ -6,9 +6,7 @@ import enum
 import logging
 import sqlite3
 from dataclasses import dataclass, field
-from typing import Literal, Union
-
-from typing_extensions import Annotated
+from typing import Annotated, Literal
 
 import cappa
 
@@ -34,11 +32,11 @@ class Example:
     value: Annotated[int, cappa.Arg(short="-V", long="--val", default=0)]
 
     options: Annotated[
-        Union[Literal["one"], Literal["two"], Literal[3]], cappa.Arg(short=True)
+        Literal["one"] | Literal["two"] | Literal[3], cappa.Arg(short=True)
     ]
     moptions: Annotated[OtherOptions, cappa.Arg(short=True)]
 
-    subcommand: Annotated[Union[MeowCommand, BarkCommand], cappa.Subcommand]
+    subcommand: Annotated[MeowCommand | BarkCommand, cappa.Subcommand]
 
     flags: Annotated[list[str], cappa.Arg(short=True, long=True)] = field(
         default_factory=lambda: []

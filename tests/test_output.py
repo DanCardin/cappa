@@ -1,11 +1,10 @@
 import textwrap
 from dataclasses import dataclass
-from typing import Any
+from typing import Annotated, Any
 
 import pytest
 from rich.table import Table
 from rich.text import Text
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import Backend, backends, parse

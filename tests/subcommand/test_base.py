@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Union
+from typing import Annotated
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import Backend, backends, parse
@@ -12,7 +11,7 @@ from tests.utils import Backend, backends, parse
 
 @dataclass
 class RequiredMissingOne:
-    foo: Annotated[Union[str, None], cappa.Arg(long=True)] = None
+    foo: Annotated[str | None, cappa.Arg(long=True)] = None
 
 
 @dataclass
@@ -38,19 +37,17 @@ def test_required_missing(backend: Backend):
 
 @dataclass
 class RequiredProvidedOne:
-    foo: Annotated[Union[str, None], cappa.Arg(long=True)] = None
+    foo: Annotated[str | None, cappa.Arg(long=True)] = None
 
 
 @dataclass
 class RequiredProvidedTwo:
-    bar: Annotated[Union[str, None], cappa.Arg(long=True)] = None
+    bar: Annotated[str | None, cappa.Arg(long=True)] = None
 
 
 @dataclass
 class RequiredProvided:
-    subcommand: Annotated[
-        Union[RequiredProvidedOne, RequiredProvidedTwo], cappa.Subcommand()
-    ]
+    subcommand: Annotated[RequiredProvidedOne | RequiredProvidedTwo, cappa.Subcommand()]
 
 
 @backends

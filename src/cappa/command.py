@@ -5,16 +5,12 @@ import dataclasses
 import functools
 import inspect
 import sys
-from collections.abc import Callable
-from functools import cached_property, lru_cache
+from collections.abc import Callable, Generator, Hashable, Iterable, Sequence
+from functools import cached_property
 from typing import (
     TYPE_CHECKING,
     Any,
-    Generator,
     Generic,
-    Hashable,
-    Iterable,
-    Sequence,
     TextIO,
     TypedDict,
     TypeVar,
@@ -42,7 +38,7 @@ if TYPE_CHECKING:
 T = TypeVar("T")
 
 
-@lru_cache(maxsize=None)
+@functools.cache
 def _callable_view_from_type(cls: type) -> CallableView:
     return CallableView.from_callable(cls, include_extras=True)
 

@@ -2,13 +2,10 @@ from __future__ import annotations
 
 import importlib
 import inspect
+from collections.abc import Callable, Hashable, Sequence
 from typing import (
     TYPE_CHECKING,
     Any,
-    Callable,
-    Hashable,
-    List,
-    Sequence,
     cast,
 )
 
@@ -183,7 +180,7 @@ def fulfill_deps(
             result[param_view.name] = fulfilled_deps[type_view.fallback_origin]
 
         # "Dep(foo)" annotations
-        elif deps := cast(List[Dep[Any]], find_annotations(type_view, Dep)):
+        elif deps := cast(list[Dep[Any]], find_annotations(type_view, Dep)):
             assert len(deps) == 1
             dep = deps[0]
 

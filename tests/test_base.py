@@ -5,7 +5,7 @@ import pytest
 
 import cappa
 from cappa.command import Command
-from tests.utils import Backend, backends, require_dataclass_kw_only
+from tests.utils import Backend, backends
 
 
 @backends
@@ -81,7 +81,9 @@ def test_arg_version(capsys: Any, backend: Backend):
     @dataclass
     class Example: ...
 
-    version: cappa.Arg[str] = cappa.Arg("1.2.3", short="-p", long="--persion")
+    version: cappa.Arg[str] = cappa.Arg(
+        value_name="1.2.3", short="-p", long="--persion"
+    )
 
     result = cappa.parse(Example, argv=[], version=version, backend=backend)
     assert result == Example()
@@ -133,7 +135,7 @@ def test_arg_explicit_version_long_true_defaults_to_version(
     @dataclass
     class Example: ...
 
-    version: cappa.Arg[str] = cappa.Arg("1.2.3", short="-p", long=True)
+    version: cappa.Arg[str] = cappa.Arg(value_name="1.2.3", short="-p", long=True)
 
     with pytest.raises(cappa.Exit):
         cappa.parse(Example, argv=["--version"], version=version, backend=backend)
@@ -165,7 +167,6 @@ def test_collect_composes_with_parse(backend: Backend):
     assert result == Example()
 
 
-@require_dataclass_kw_only
 @backends
 def test_kw_only_base_class_field_ordering(backend: Backend):
     kwargs = {"kw_only": True}

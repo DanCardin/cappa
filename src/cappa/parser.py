@@ -3,13 +3,11 @@ from __future__ import annotations
 import dataclasses
 import re
 from collections import deque
+from collections.abc import Callable, Hashable, Iterable
 from functools import cached_property
 from typing import (
     Any,
-    Callable,
     Generic,
-    Hashable,
-    Iterable,
     cast,
 )
 
@@ -125,7 +123,7 @@ def backend(
     return (parse_state, parse_state.current_command or command, context.result)
 
 
-@dataclasses.dataclass
+@dataclasses.dataclass(kw_only=True)
 class ParseState:
     """The overall state of the argument parse."""
 
@@ -144,7 +142,7 @@ class ParseState:
     ):
         arg_stream = ArgCollection(deque(argv), provide_completions=provide_completions)
         return cls(
-            arg_stream,
+            args=arg_stream,
             command_stack=[command],
             output=output,
             provide_completions=provide_completions,
@@ -162,7 +160,7 @@ class ParseState:
         self.command_stack.append(command)
 
 
-@dataclasses.dataclass
+@dataclasses.dataclass(kw_only=True)
 class ParseContext:
     """The parsing context specific to a command."""
 

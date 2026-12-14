@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Annotated, Any
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from cappa.output import Exit

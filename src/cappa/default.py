@@ -1,18 +1,17 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Callable, Hashable
 from dataclasses import dataclass
 from typing import (
     TYPE_CHECKING,
     Any,
-    Callable,
     ClassVar,
-    Hashable,
     TextIO,
-    Union,
+    TypeAlias,
 )
 
-from typing_extensions import Self, TypeAlias, TypeVar
+from typing_extensions import Self, TypeVar
 
 if TYPE_CHECKING:
     from cappa.inputs import Confirm, Prompt
@@ -278,6 +277,6 @@ class DefaultFormatter:
 
 
 if TYPE_CHECKING:
-    DefaultTypes: TypeAlias = Union[Default, DefaultType, Prompt, Confirm]
+    DefaultTypes: TypeAlias = Default | DefaultType | Prompt | Confirm
 else:
-    DefaultTypes: TypeAlias = Union[Default, DefaultType]
+    DefaultTypes: TypeAlias = Default | DefaultType

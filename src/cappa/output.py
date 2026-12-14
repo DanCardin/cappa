@@ -4,8 +4,8 @@ import re
 import string
 import sys
 from dataclasses import dataclass
-from functools import lru_cache
-from typing import TYPE_CHECKING, Any, List, TextIO, Union
+from functools import cache
+from typing import TYPE_CHECKING, Any, TextIO, Union
 
 if TYPE_CHECKING:
     from rich.console import Console, RenderableType
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from cappa.command import FinalCommand
 
     Displayable = RenderableType
-    Outputable = Union[List[Displayable], Displayable, "Exit", str, Any, None]
+    Outputable = Union[list[Displayable], Displayable, "Exit", str, Any, None]  # noqa: UP007  # "Exit" forward reference
 
 __all__ = [
     "Displayable",
@@ -247,7 +247,7 @@ class Output:
         console.print(message, overflow="ignore", crop=False)
 
 
-@lru_cache(maxsize=None)
+@cache
 def _format_fields(format: str) -> frozenset[str]:
     return frozenset(
         re.split(r"[.\[]", name, maxsplit=1)[0]

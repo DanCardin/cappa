@@ -5,21 +5,17 @@ from __future__ import annotations
 import dataclasses
 import enum
 import re
+from collections.abc import Callable, Iterable, Sequence
 from functools import cached_property
 from typing import (
     TYPE_CHECKING,
     Any,
-    Callable,
     Generic,
-    Iterable,
     Literal,
-    Sequence,
     TextIO,
-    Union,
+    TypeAlias,
     cast,
 )
-
-from typing_extensions import TypeAlias
 
 from cappa.annotated_types import collect_validators
 from cappa.class_inspect import Field, extract_dataclass_metadata
@@ -112,7 +108,7 @@ class ArgAction(enum.Enum):
         return self in _BOOL_ACTIONS
 
 
-ArgActionType: TypeAlias = Union[ArgAction, Callable[..., Any]]
+ArgActionType: TypeAlias = ArgAction | Callable[..., Any]
 
 _META_ACTIONS: frozenset[ArgAction] = frozenset(
     {ArgAction.help, ArgAction.version, ArgAction.completion}
@@ -359,7 +355,7 @@ class Group:
         )
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class Arg(Generic[T]):
     """Describe a CLI argument.
 
@@ -639,7 +635,7 @@ class Arg(Generic[T]):
         return cls(destructure=Destructure())
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class FinalArg(Arg[T]):
     """Post-normalization form of :class:`Arg` with narrowed field types.
 

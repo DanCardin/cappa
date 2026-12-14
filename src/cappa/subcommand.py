@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import dataclasses
-from typing import TYPE_CHECKING, Any, Callable, Iterable, Mapping, TextIO, cast
-
-from typing_extensions import Annotated, TypeAlias
+from collections.abc import Callable, Iterable, Mapping
+from typing import TYPE_CHECKING, Annotated, Any, TextIO, TypeAlias, cast
 
 from cappa.arg import Group
 from cappa.class_inspect import Field, extract_dataclass_metadata
@@ -24,7 +23,7 @@ if TYPE_CHECKING:
 DEFAULT_SUBCOMMAND_GROUP = Group(3, "Subcommands", section=1)
 
 
-@dataclasses.dataclass
+@dataclasses.dataclass(kw_only=True)
 class Subcommand:
     """Describe a CLI subcommand.
 
@@ -200,7 +199,7 @@ class Subcommand:
         )
 
 
-@dataclasses.dataclass
+@dataclasses.dataclass(kw_only=True)
 class FinalSubcommand(Subcommand):
     """Post-normalization form of :class:`Subcommand` with narrowed field types.
 

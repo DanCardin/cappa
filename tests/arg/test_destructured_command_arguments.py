@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Annotated
 
 from type_lens import TypeView
-from typing_extensions import Annotated
 
 import cappa
 from cappa.default import Default

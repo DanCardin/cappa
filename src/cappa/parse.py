@@ -5,18 +5,13 @@ import enum
 import functools
 import inspect
 import types
+from collections.abc import Callable, Generator, Sequence
 from datetime import date, datetime, time
 from typing import (
     Any,
     BinaryIO,
-    Callable,
     Final,
-    Generator,
-    List,
-    Sequence,
     TextIO,
-    Type,
-    Union,
     cast,
     get_origin,
 )
@@ -50,7 +45,7 @@ type_priority: Final = types.MappingProxyType(
 )
 
 Parser = Callable[..., T]
-MaybeTypeView = Union[Type[T], TypeView[Type[T]]]
+MaybeTypeView = type[T] | TypeView[type[T]]
 
 
 def unpack_arguments(value: object, type_view: TypeView[T]) -> Parser[T]:
@@ -217,7 +212,7 @@ def parse_tuple(typ: MaybeTypeView[T]) -> Parser[tuple[T]]:
     if type_view.is_variadic_tuple:
         assert type_view.args
         inner_type = type_view.args[0]
-        list_mapper = parse_list(List[inner_type])  # type: ignore
+        list_mapper = parse_list(list[inner_type])  # type: ignore
 
         def unbounded_tuple_mapper(value: list[Any]) -> tuple[Any, ...]:
             return tuple(list_mapper(value))
