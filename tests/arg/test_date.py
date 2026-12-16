@@ -2,8 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime, time
-
-from typing_extensions import Annotated
+from typing import Annotated
 
 import cappa
 from tests.utils import Backend, backends, parse

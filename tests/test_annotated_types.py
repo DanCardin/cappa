@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Annotated
 
 import pytest
 from annotated_types import (
@@ -22,7 +23,6 @@ from annotated_types import (
     Timezone,
     UpperCase,
 )
-from typing_extensions import Annotated
 
 import cappa
 from cappa.annotated_types import collect_validators

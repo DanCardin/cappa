@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import typing
 from dataclasses import dataclass
 
 import cappa
@@ -9,7 +8,7 @@ from tests.utils import Backend, backends, parse
 
 @dataclass
 class Command:
-    cmd: cappa.Subcommands[typing.Union[Foo, Bar]]
+    cmd: cappa.Subcommands[Foo | Bar]
 
 
 @dataclass

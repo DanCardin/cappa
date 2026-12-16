@@ -5,9 +5,7 @@ import csv
 import io
 import logging
 from dataclasses import dataclass
-from typing import Any
-
-from typing_extensions import Annotated
+from typing import Annotated, Any
 
 import cappa
 from tests.utils import Backend, backends, invoke_async

@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Union
+from typing import Annotated
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import Backend, backends, parse
@@ -69,7 +68,7 @@ def test_required_explicit_false(backend: Backend):
 def test_required_explicit_false_union_none_no_explicit_default(backend: Backend):
     @dataclass
     class Example:
-        c: Annotated[Union[str, None], cappa.Arg(short="-c", required=False)]
+        c: Annotated[str | None, cappa.Arg(short="-c", required=False)]
 
     result = parse(Example, backend=backend)
     assert result == Example(c=None)

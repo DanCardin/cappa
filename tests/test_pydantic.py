@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 import sys
-from typing import Optional
+from typing import Annotated, Optional
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import Backend, backends, parse

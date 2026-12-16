@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
+from typing import Annotated
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from cappa.default import ValueFrom

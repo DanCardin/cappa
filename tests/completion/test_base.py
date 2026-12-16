@@ -3,11 +3,10 @@ from __future__ import annotations
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 from unittest.mock import patch
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from cappa.completion.base import ancestor_process_names

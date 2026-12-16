@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import argparse
 import sys
-from typing import TYPE_CHECKING, Any, Callable, Hashable, TypeVar, cast
+from collections.abc import Callable, Hashable
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from cappa.arg import Arg, ArgAction, FinalArg, NumArgs
 from cappa.command import Alias, Command, FinalCommand
@@ -14,24 +15,6 @@ from cappa.subcommand import FinalSubcommand
 
 if TYPE_CHECKING:
     from _typeshed import SupportsWrite
-
-if sys.version_info < (3, 9):  # pragma: no cover
-    # Backport https://github.com/python/cpython/pull/3680
-    original_get_action_name = argparse._get_action_name  # pyright: ignore
-
-    def _get_action_name(
-        argument: argparse.Action | None,
-    ) -> str | None:  # pragma: no cover
-        name = original_get_action_name(argument)
-
-        assert argument
-        if name is None and argument.choices:
-            return "{" + ",".join(argument.choices) + "}"
-
-        return name
-
-    argparse._get_action_name = _get_action_name  # pyright: ignore
-
 
 T = TypeVar("T")
 
@@ -180,10 +163,6 @@ backend.supports_completion = False  # type: ignore[attr-defined]  # pyright: ig
 def create_parser(
     command: FinalCommand[Any], output: Output, prog: str
 ) -> argparse.ArgumentParser:
-    kwargs: dict[str, Any] = {}
-    if sys.version_info >= (3, 9):  # pragma: no cover
-        kwargs["exit_on_error"] = False
-
     parser = ArgumentParser(
         command=command,
         output=output,
@@ -192,7 +171,7 @@ def create_parser(
         allow_abbrev=False,
         add_help=False,
         prefix_chars=command.prefix_chars,
-        **kwargs,
+        exit_on_error=False,
     )
     parser.set_defaults(__command__=command)
 

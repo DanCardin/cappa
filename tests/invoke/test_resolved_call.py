@@ -4,7 +4,8 @@ import asyncio
 import contextlib
 import functools
 import io
-from typing import Any, AsyncIterator, Callable, Coroutine, Iterator
+from collections.abc import AsyncIterator, Callable, Coroutine, Iterator
+from typing import Any
 
 import pytest
 from rich.console import Console

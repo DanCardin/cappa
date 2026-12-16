@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import re
 import typing
-from collections.abc import Iterable
-from typing import Any, Sequence, cast
+from collections.abc import Iterable, Sequence
+from typing import Any, TypeAlias, cast
 
 from rich.console import Console, NewLine
 from rich.padding import Padding
 from rich.table import Table
 from rich.text import Text
-from typing_extensions import TypeAlias, TypeIs
+from typing_extensions import TypeIs
 
 from cappa.arg import Arg, ArgAction, FinalArg
 from cappa.help.base import ArgGroup, FieldGroup, HelpFormattable, HelpFormatter
@@ -23,10 +23,7 @@ if typing.TYPE_CHECKING:
     from cappa.output import Displayable
 
 TextComponent = typing.Union[Text, "Markdown", str]
-ArgFormat: TypeAlias = typing.Union[
-    TextComponent,
-    typing.Callable[[Arg[Any]], typing.Union[TextComponent, None]],
-]
+ArgFormat: TypeAlias = TextComponent | typing.Callable[[Arg[Any]], TextComponent | None]
 ArgFormats: TypeAlias = typing.Sequence[ArgFormat]
 
 # Text containing none of these renders identically as plain `Text`, which lets

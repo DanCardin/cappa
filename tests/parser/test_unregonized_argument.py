@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Union
 
 import pytest
 
@@ -14,7 +13,7 @@ def test_unrecognized_post_dash_arg(backend: Backend):
     @dataclass
     class Args:
         foo: str
-        raw: Union[str, None] = None
+        raw: str | None = None
 
     with pytest.raises(cappa.Exit) as e:
         parse(Args, "foovalue", "raw", "raw2", backend=backend)

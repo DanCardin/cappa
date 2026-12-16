@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Union
-
-from typing_extensions import Annotated
+from typing import Annotated
 
 import cappa
 from cappa import Subcommands
@@ -12,7 +10,7 @@ from tests.utils import Backend, backends, parse
 
 @dataclass
 class Example:
-    subcommand: Subcommands[Union[A, None]] = None
+    subcommand: Subcommands[A | None] = None
 
 
 @cappa.command(name="a")

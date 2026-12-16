@@ -6,7 +6,7 @@ import textwrap
 import typing
 from collections.abc import Callable
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache
 from inspect import cleandoc
 from types import ModuleType
 
@@ -20,7 +20,7 @@ except ImportError:  # pragma: no cover
     docstring_parser = None
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ClassHelpText:
     summary: str | None
     body: str | None
@@ -31,7 +31,7 @@ class ClassHelpText:
         return _collect_help_text(command)  # type: ignore[return-value]
 
 
-@lru_cache(maxsize=None)
+@cache
 def _collect_help_text(command: type | Callable[..., typing.Any]) -> ClassHelpText:
     args: dict[str, str] = {}
 
@@ -65,7 +65,7 @@ def _collect_help_text(command: type | Callable[..., typing.Any]) -> ClassHelpTe
     return ClassHelpText(summary=summary, body=body, args=args)
 
 
-@lru_cache(maxsize=None)
+@cache
 def get_doc(cls: type | Callable[..., typing.Any]) -> str:
     """Lifted from dataclasses source."""
     doc = cls.__doc__ or ""
@@ -87,7 +87,7 @@ def get_doc(cls: type | Callable[..., typing.Any]) -> str:
     return doc
 
 
-@lru_cache(maxsize=None)
+@cache
 def get_attribute_docstrings(
     command: type | Callable[..., typing.Any],
 ) -> dict[str, str]:

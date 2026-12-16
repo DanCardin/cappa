@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import textwrap
 from dataclasses import dataclass
-from typing import Literal, Union
+from typing import Literal
 
 import pytest
 
@@ -12,7 +12,7 @@ from tests.utils import Backend, backends, parse
 
 @dataclass
 class ArgTest:
-    name: Union[int, Literal["one"]]
+    name: int | Literal["one"]
 
 
 @backends

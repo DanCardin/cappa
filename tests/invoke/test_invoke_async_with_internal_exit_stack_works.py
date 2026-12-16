@@ -4,8 +4,7 @@ import asyncio
 import contextlib
 import io
 from dataclasses import dataclass
-
-from typing_extensions import Annotated
+from typing import Annotated
 
 import cappa
 from tests.utils import Backend, backends

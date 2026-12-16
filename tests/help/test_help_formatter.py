@@ -2,10 +2,9 @@ from __future__ import annotations
 
 import textwrap
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import CapsysOutput, parse, strip_trailing_whitespace

@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Optional
+from typing import Annotated
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import Backend, backends, parse
@@ -18,7 +17,7 @@ def test_num_args_unbounded_length_num_args(backend: Backend):
             default_factory=lambda: []
         )
         b: Annotated[str, cappa.Arg(short=True)] = field(default="")
-        foo: Optional[str] = None
+        foo: str | None = None
 
     # Unbounded length by itself
     t1 = parse(Args, backend=backend)

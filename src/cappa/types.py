@@ -1,13 +1,12 @@
 from __future__ import annotations
 
+from collections.abc import Hashable
 from dataclasses import dataclass
 from typing import (
     TYPE_CHECKING,
     Any,
     Generic,
-    Hashable,
     Protocol,
-    Type,
     TypeVar,
     Union,
 )
@@ -23,7 +22,7 @@ if TYPE_CHECKING:
 T = TypeVar("T")
 U = TypeVar("U")
 
-CappaCapable = Union["InvokeCallable[T]", Type[T], "Command[T]"]
+CappaCapable = Union["InvokeCallable[T]", type[T], "Command[T]"]
 
 
 class Backend(Protocol):
@@ -43,7 +42,7 @@ class Backend(Protocol):
     ) -> tuple[Any, Command[T], dict[str, Any]]: ...  # pragma: no cover
 
 
-@dataclass()
+@dataclass(kw_only=True)
 class ParseResult(Generic[T, S]):
     """Result of parsing a command with all collected metadata.
 

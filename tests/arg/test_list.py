@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Union
-
-from typing_extensions import Annotated
+from typing import Annotated
 
 import cappa
 from tests.utils import Backend, backends, parse
@@ -48,9 +46,7 @@ def test_list_positional(backend: Backend):
 def test_optional_list(backend: Backend):
     @dataclass
     class ArgTest:
-        value: Annotated[Union[list[str], None], cappa.Arg(short=True, long=True)] = (
-            None
-        )
+        value: Annotated[list[str] | None, cappa.Arg(short=True, long=True)] = None
 
     test = parse(
         ArgTest,

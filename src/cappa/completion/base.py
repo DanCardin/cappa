@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import os
 import subprocess
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable, cast
+from typing import Any, cast
 
 from cappa.arg import Arg
 from cappa.command import FinalCommand

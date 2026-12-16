@@ -3,9 +3,9 @@ from __future__ import annotations
 import typing
 from dataclasses import dataclass, replace
 from itertools import groupby
-from typing import TYPE_CHECKING, Any, List, cast
+from typing import TYPE_CHECKING, Any, TypeAlias, cast
 
-from typing_extensions import Self, TypeAlias
+from typing_extensions import Self
 
 from cappa.arg import Arg, FinalArg
 from cappa.subcommand import FinalSubcommand
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from cappa.command import FinalCommand
     from cappa.output import Displayable
 
-Dimension: TypeAlias = typing.Tuple[int, int, int, int]
+Dimension: TypeAlias = tuple[int, int, int, int]
 
 
 @dataclass(frozen=True)
@@ -30,7 +30,7 @@ class FieldGroup:
     subcommand: FinalSubcommand | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ArgGroup:
     """A group of arguments/subcommands organized by their Group."""
 
@@ -74,7 +74,7 @@ class ArgGroup:
                             f"FieldGroup with field_name={field_name!r} contains mixed types: "
                             f"Args and Subcommands cannot share the same field_name"
                         )
-                    group_args = cast(List[FinalArg[Any]], items)
+                    group_args = cast(list[FinalArg[Any]], items)
 
                     required_values = {arg.required for arg in group_args}
                     assert len(required_values) == 1, (
@@ -105,11 +105,10 @@ if TYPE_CHECKING:
     from rich.markdown import Markdown
     from rich.text import Text
 
-    TextComponent = typing.Union[Text, Markdown, str]
-    ArgFormat: TypeAlias = typing.Union[
-        TextComponent,
-        typing.Callable[[Arg[Any]], typing.Union[TextComponent, None]],
-    ]
+    TextComponent = Text | Markdown | str
+    ArgFormat: TypeAlias = (
+        TextComponent | typing.Callable[[Arg[Any]], TextComponent | None]
+    )
     ArgFormats: TypeAlias = typing.Sequence[ArgFormat]
 
 
@@ -127,7 +126,7 @@ class HelpFormattable(typing.Protocol):
     ) -> Displayable: ...  # pragma: no cover
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HelpFormatter(HelpFormattable):
     left_padding: Dimension = (0, 0, 0, 2)
     arg_format: ArgFormat | ArgFormats | None = None

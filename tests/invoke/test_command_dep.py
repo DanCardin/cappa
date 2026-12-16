@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Union
+from typing import Any
 
 import cappa
 from tests.utils import Backend, backends, invoke
@@ -17,7 +17,7 @@ class Subcommand:
 
 @dataclass
 class TopLevelCommand:
-    subcmd: cappa.Subcommands[Union[Subcommand, None]] = None
+    subcmd: cappa.Subcommands[Subcommand | None] = None
 
     def __call__(self, command: cappa.Command[Any]):
         return command.real_name()

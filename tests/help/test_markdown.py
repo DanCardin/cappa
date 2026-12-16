@@ -1,10 +1,9 @@
 import sys
 from dataclasses import dataclass
-from typing import Any
+from typing import Annotated, Any
 
 import pytest
 from rich.console import Console
-from typing_extensions import Annotated
 
 import cappa
 from tests.utils import (

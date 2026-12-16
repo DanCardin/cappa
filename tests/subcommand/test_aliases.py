@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Union
+from typing import Any
 
 import pytest
 
@@ -28,7 +28,7 @@ class Remove:
 
 @dataclass
 class Tool:
-    cmd: cappa.Subcommands[Union[List, Remove]]
+    cmd: cappa.Subcommands[List | Remove]
 
 
 @backends
@@ -172,7 +172,7 @@ def test_imperative_aliases(backend: Backend):
 
     @dataclass
     class ImpRoot:
-        cmd: cappa.Subcommands[Union[ImpA, ImpB]]
+        cmd: cappa.Subcommands[ImpA | ImpB]
 
     cmd = cappa.Command(ImpRoot, arguments=[sub])
     result = parse(cmd, "a", backend=backend)
@@ -215,7 +215,7 @@ class CollideY:
 
 @dataclass
 class CollideXYRoot:
-    cmd: cappa.Subcommands[Union[CollideX, CollideY]]
+    cmd: cappa.Subcommands[CollideX | CollideY]
 
 
 def test_alias_collides_with_other_canonical_name():
@@ -237,7 +237,7 @@ class CollideB:
 
 @dataclass
 class CollideABRoot:
-    cmd: cappa.Subcommands[Union[CollideA, CollideB]]
+    cmd: cappa.Subcommands[CollideA | CollideB]
 
 
 def test_alias_collides_with_other_alias():

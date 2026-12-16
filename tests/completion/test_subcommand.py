@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Union
-
-from typing_extensions import Annotated
+from typing import Annotated
 
 import cappa
 from tests.utils import parse_completion
@@ -20,7 +18,7 @@ class Bar:
 
 @dataclass
 class Args:
-    value: cappa.Subcommands[Union[Foo, Bar]]
+    value: cappa.Subcommands[Foo | Bar]
 
 
 def test_subcommand_name_no_partial():
@@ -52,7 +50,7 @@ class Serve: ...
 
 @dataclass
 class HelpfulArgs:
-    value: cappa.Subcommands[Union[Check, Serve]]
+    value: cappa.Subcommands[Check | Serve]
 
 
 def test_subcommand_help_is_the_description():

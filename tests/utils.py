@@ -2,9 +2,8 @@ from __future__ import annotations
 
 import contextlib
 import os
-import sys
 from dataclasses import dataclass
-from typing import Any, Union
+from typing import Any
 from unittest.mock import patch
 
 import pytest
@@ -24,13 +23,8 @@ __all__ = [
     "invoke",
     "invoke_async",
     "parse",
-    "require_dataclass_kw_only",
     "runner",
 ]
-
-require_dataclass_kw_only = pytest.mark.skipif(
-    sys.version_info < (3, 10), reason="kw_only requires Python 3.10+"
-)
 
 backends = pytest.mark.parametrize(
     "backend",
@@ -69,9 +63,7 @@ def invoke_async(
     return runner.invoke_async(cls, *args, deps=deps, **kwargs)
 
 
-def parse_completion(
-    cls: type, *args: str, location: str | None = None
-) -> Union[str, None]:
+def parse_completion(cls: type, *args: str, location: str | None = None) -> str | None:
     env = {
         "COMPLETION_LINE": " ".join(["test.py", *args]),
         "COMPLETION_LOCATION": location if location is not None else len(args) + 1,

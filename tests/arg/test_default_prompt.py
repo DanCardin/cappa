@@ -1,11 +1,10 @@
 from dataclasses import dataclass
 from io import StringIO
-from typing import Type
+from typing import Annotated
 
 import pytest
 from rich.prompt import Confirm as RichConfirm
 from rich.prompt import Prompt as RichPrompt
-from typing_extensions import Annotated
 
 import cappa
 from cappa import Confirm, Prompt
@@ -19,7 +18,7 @@ confirm_types = pytest.mark.parametrize("confirm_type", (Confirm, RichConfirm))
 @backends
 class TestPrompt:
     @prompt_types
-    def test_value(self, backend: Backend, prompt_type: Type[Prompt]):
+    def test_value(self, backend: Backend, prompt_type: type[Prompt]):
         @dataclass
         class Test:
             name: Annotated[str, cappa.Arg(default=prompt_type("gimme text number"))]
@@ -29,7 +28,7 @@ class TestPrompt:
         assert result.name == "two"
 
     @prompt_types
-    def test_default(self, backend: Backend, prompt_type: Type[Prompt]):
+    def test_default(self, backend: Backend, prompt_type: type[Prompt]):
         @dataclass
         class Test:
             name: Annotated[
@@ -41,7 +40,7 @@ class TestPrompt:
         assert result.name == "one"
 
     @prompt_types
-    def test_mapped(self, backend: Backend, prompt_type: Type[Prompt]):
+    def test_mapped(self, backend: Backend, prompt_type: type[Prompt]):
         @dataclass
         class Test:
             num: Annotated[int, cappa.Arg(default=prompt_type("gimme text number"))]
@@ -54,7 +53,7 @@ class TestPrompt:
 @backends
 class TestConfirm:
     @confirm_types
-    def test_value(self, backend: Backend, confirm_type: Type[Confirm]):
+    def test_value(self, backend: Backend, confirm_type: type[Confirm]):
         @dataclass
         class Test:
             ok: Annotated[bool, cappa.Arg(default=confirm_type("gimme text number"))]
@@ -64,7 +63,7 @@ class TestConfirm:
         assert result.ok is True
 
     @confirm_types
-    def test_default(self, backend: Backend, confirm_type: Type[Confirm]):
+    def test_default(self, backend: Backend, confirm_type: type[Confirm]):
         @dataclass
         class Test:
             ok: Annotated[

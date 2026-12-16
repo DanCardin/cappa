@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Union
+from typing import Annotated, Any
 
 import pytest
-from typing_extensions import Annotated
 
 import cappa
 from cappa.parser import Value
@@ -76,7 +75,7 @@ class SubB:
 def test_subcommand_name(backend: Backend):
     @dataclass
     class Args:
-        cmd: cappa.Subcommands[Union[SubA, SubB]]
+        cmd: cappa.Subcommands[SubA | SubB]
 
     args = parse(Args, "sub-a", "-v", "one", backend=backend)
     assert isinstance(args.cmd, SubA)

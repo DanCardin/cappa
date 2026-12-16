@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence, Union
+from typing import Annotated
 from unittest.mock import Mock, patch
 
 import pytest
@@ -7,7 +8,6 @@ from docutils import nodes
 from docutils.core import publish_from_doctree  # pyright: ignore
 from docutils.parsers.rst.states import Body, RSTStateMachine
 from docutils.utils import new_document
-from typing_extensions import Annotated
 
 import cappa
 from cappa.ext.docutils import CappaDirective
@@ -27,7 +27,7 @@ class Bar:
 
 @dataclass
 class Subcommand:
-    subcmd: cappa.Subcommands[Union[Bar, Foo]]
+    subcmd: cappa.Subcommands[Bar | Foo]
 
 
 def create_directive(*, style: str, cls_name: str = "Foo", terminal_width: int = 0):

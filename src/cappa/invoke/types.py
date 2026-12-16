@@ -2,29 +2,30 @@ from __future__ import annotations
 
 import contextlib
 import inspect
-from dataclasses import dataclass, field
-from functools import lru_cache
-from typing import (
-    Any,
+from collections.abc import (
     AsyncGenerator,
     Callable,
     Coroutine,
     Generator,
-    Generic,
     Mapping,
     Sequence,
+)
+from dataclasses import dataclass, field
+from functools import cache
+from typing import (
+    Annotated,
+    Any,
+    Generic,
+    TypeGuard,
     TypeVar,
-    Union,
     cast,
 )
-
-from typing_extensions import Annotated, TypeGuard
 
 from cappa.output import Exit, Output
 from cappa.type_view import Empty, EmptyType
 
 
-@lru_cache(maxsize=None)
+@cache
 def _is_generator_fn_code(code: object) -> bool:
     return bool(getattr(code, "co_flags", 0) & 0x20)  # CO_GENERATOR flag
 
@@ -44,7 +45,7 @@ class SelfType: ...
 C = TypeVar("C")
 T = TypeVar("T")
 InvokeCallable = Callable[..., T]
-InvokeCallableSpec = Union[InvokeCallable[T], str]
+InvokeCallableSpec = InvokeCallable[T] | str
 
 
 @dataclass(frozen=True)
@@ -54,11 +55,11 @@ class Dep(Generic[T]):
     callable: InvokeCallableSpec[T]
 
 
-DepTypes = Union[
-    Sequence[InvokeCallableSpec[Any]],
-    Mapping[InvokeCallableSpec[Any], Union[Dep[Any], InvokeCallableSpec[Any], Any]],
-    None,
-]
+DepTypes = (
+    Sequence[InvokeCallableSpec[Any]]
+    | Mapping[InvokeCallableSpec[Any], Dep[Any] | InvokeCallableSpec[Any] | Any]
+    | None
+)
 Self = Annotated[T, SelfType]
 
 

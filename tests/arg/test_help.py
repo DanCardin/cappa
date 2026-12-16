@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any, Literal, Union
+from typing import Annotated, Any, Literal
 
 import pytest
-from typing_extensions import Annotated, Doc
+from typing_extensions import Doc
 
 import cappa
 from cappa.output import Exit
@@ -32,7 +32,7 @@ def test_choices_in_help(backend: Backend, capsys: Any):
     @dataclass
     class ArgTest:
         numbers: Annotated[
-            Union[Literal[1], Literal[2]], cappa.Arg(parse=int, help="example")
+            Literal[1] | Literal[2], cappa.Arg(parse=int, help="example")
         ]
 
     result = parse(ArgTest, "1", backend=backend)
