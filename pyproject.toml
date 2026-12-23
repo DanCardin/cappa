@@ -43,6 +43,18 @@ dev = [
     "pytest-markdown-docs >= 0.6",
 ]
 
+docs = [
+    "furo >= 2024.8.6",
+    "linkify-it-py >= 2.0",
+    "myst-parser[linkify] >= 4",
+    "sphinx >= 8.1",
+    "sphinx-autoapi >= 3.6",
+    "sphinx-autobuild >= 2024.10.3",
+    "sphinx-copybutton >= 0.5.2",
+    "sphinx-togglebutton >= 0.3.2",
+    "sphinx-toolbox >= 3.9.0",
+]
+
 bench = [
     "click >= 8.0",
     "rich-click >= 1.8",
