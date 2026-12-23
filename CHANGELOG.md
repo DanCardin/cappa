@@ -4,15 +4,16 @@
 
 ### 0.35.0
 - feat: Add `--completion install` to write shell completion source to the shell's standard per-user location.
+- feat: Expose a mkdocs extension alongside the docutils one.
 - fix: Write `--completion generate`/`complete` output verbatim, rather than through rich markup/wrapping, which corrupted the zsh script and long completion descriptions.
 - fix: The generated fish completion script offered each option's description as the candidate, instead of the option itself.
 - fix: Subcommand name completions now include each subcommand's help text.
-- chore: Drop support for python 3.8 and 3.9.
-- chore: `Arg`, `Subcommand` and the other option-bag dataclasses are now keyword-only.
-- chore: Remove code paths relating to support for unsupported python versions.
-- chore: Add python 3.15 support (requires `typing-extensions >= 4.16.0` there).
 - fix: Keep factory-created method subcommands isolated from eachother.
 - fix: generic type origin when parse is explicitly supplied.
+- chore!: Drop support for python 3.8 and 3.9.
+- chore!: `Arg`, `Subcommand` and the other option-bag dataclasses are now keyword-only.
+- chore!: Remove code paths relating to support for unsupported python versions.
+- chore!: Add python 3.15 support (requires `typing-extensions >= 4.16.0` there).
 - perf: Avoid expensive --help operations.
 - perf: Lazily import rich.
 - perf: cache docstring collection and CallableView per command class

@@ -104,3 +104,9 @@ def test_terminal_width():
     directive = create_directive(style="terminal", terminal_width=60)
     nodes = directive.run()
     render(nodes)
+
+
+def test_native_default():
+    directive = create_directive(style="native", cls_name="Bar")
+    result = render(directive.run())
+    assert '<tt class="docutils literal">4</tt><span>)</span>' in result

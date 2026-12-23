@@ -34,7 +34,9 @@ dev = [
     "ruff >= 0.9.0",
     "docutils >= 0.20.0",
     "sphinx >= 7.1.0",
+    "markdown >= 3.5",
     "types-docutils >= 0.20.0",
+    "types-markdown >= 3.5",
 
     "attrs >= 18.0",
     "pydantic >= 1.8.0; python_version < '3.14'",
@@ -76,6 +78,8 @@ ignore = ["C901", "UP038", "E501", "S101", "D1", "D203", "D213", "D406", "D407",
 # pydantic<2 (the lowest supported) cannot evaluate `X | None` fields.
 "tests/test_pydantic.py" = ["UP007", "UP045"]
 "src/cappa/parser.py" = ["N818"]
+# python-markdown dictates these (camelCase) names.
+"src/cappa/ext/mkdocs.py" = ["N802"]
 
 [tool.ruff.lint.pyupgrade]
 keep-runtime-typing = true
