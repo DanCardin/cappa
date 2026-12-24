@@ -1,11 +1,9 @@
-from sphinx_pyproject import SphinxConfig
-
-config = SphinxConfig("../../pyproject.toml")
+from importlib import metadata
 
 project = "Cappa"
 copyright = "2023, Dan Cardin"
-author = config.author
-release = config.version
+author = "Dan Cardin"
+release = metadata.version("cappa")
 
 extensions = [
     "autoapi.extension",

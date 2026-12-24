@@ -79,6 +79,19 @@ jobs:
           name: python=${{ matrix.python-version }}
           files: coverage.xml
 
+  api:
+    name: Check for breaking API changes
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+      - name: Check API against latest release
+        run: make lint-api
+
   typos:
     name: Check for typos
     runs-on: ubuntu-latest

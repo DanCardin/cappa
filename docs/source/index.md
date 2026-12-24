@@ -44,7 +44,7 @@ Examples (vs click/typer/argparse) <examples/index>
 Argument Validation <validation>
 Help/Help Inference <help>
 Asyncio <asyncio>
-Sphinx/Docutils Directive <sphinx>
+Documenting Your CLI (Sphinx/MkDocs) <documentation>
 Shared State <state>
 Manual Construction <manual_construction>
 ```
