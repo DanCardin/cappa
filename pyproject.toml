@@ -37,6 +37,7 @@ dev = [
     "markdown >= 3.5",
     "types-docutils >= 0.20.0",
     "types-markdown >= 3.5",
+    "griffe >= 1.0",
 
     "attrs >= 18.0",
     "pydantic >= 1.8.0; python_version < '3.14'",

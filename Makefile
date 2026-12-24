@@ -1,4 +1,4 @@
-.PHONY: install-lowest install test test-docs lint lint-base lint-312 lint-typos lint-examples docs docs-serve format bench bench-baseline bench-compare bench-libs bench-docs
+.PHONY: install-lowest install test test-docs lint lint-base lint-312 lint-typos lint-examples lint-api docs docs-serve format bench bench-baseline bench-compare bench-libs bench-docs
 
 install-lowest:
 	uv sync --all-extras --resolution lowest-direct
@@ -24,6 +24,9 @@ lint:
 	uv run --frozen --all-extras mypy src tests || exit 1
 	uv run --frozen --all-extras pyright src tests || exit 1
 	uv run --frozen ruff format --check src tests || exit 1
+
+lint-api:
+	uv run --frozen griffe check cappa --search src --extensions scripts/griffe_public_api.py:PublicApi --against "$$(git describe --tags --abbrev=0)"
 
 docs:
 	uv run --frozen --group docs sphinx-build -W --keep-going -b html docs/source docs/build/html

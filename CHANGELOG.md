@@ -14,6 +14,7 @@
 - chore!: `Arg`, `Subcommand` and the other option-bag dataclasses are now keyword-only.
 - chore!: Remove code paths relating to support for unsupported python versions.
 - chore!: Add python 3.15 support (requires `typing-extensions >= 4.16.0` there).
+- chore: Check for breaking public API changes with griffe (`make lint-api`). Only what `cappa` exports is considered public.
 - chore: Export `Value` and `RawOption` from the root package.
 - perf: Avoid expensive --help operations.
 - perf: Lazily import rich.
