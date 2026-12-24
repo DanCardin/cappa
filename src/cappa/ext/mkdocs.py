@@ -15,7 +15,13 @@ import re
 from typing import Any
 from xml.etree import ElementTree
 
-from cappa.ext._render import collect_command, render_markdown, terminal_html
+from cappa.ext._render import (
+    collect_command,
+    include_by_default,
+    parse_bool,
+    render_markdown,
+    terminal_html,
+)
 
 try:
     importlib.util.find_spec("markdown")
@@ -30,7 +36,7 @@ from markdown.extensions import Extension
 
 DIRECTIVE_RE = re.compile(r"^::: cappa-cli (?P<path>\S+)[ \t]*(?:\n|$)")
 OPTION_RE = re.compile(r"^[ \t]+(?P<key>[\w-]+):[ \t]*(?P<value>.*?)[ \t]*$")
-OPTIONS = {"style", "terminal-width", "heading-level"}
+OPTIONS = {"style", "terminal-width", "heading-level", "help", "completion"}
 
 
 class CappaBlockProcessor(BlockProcessor):
@@ -47,7 +53,12 @@ class CappaBlockProcessor(BlockProcessor):
         terminal_width = int(options.get("terminal-width", "0"))
         heading_level = int(options.get("heading-level", "2"))
 
-        command = collect_command(match["path"])
+        default = include_by_default(style)
+        command = collect_command(
+            match["path"],
+            help=parse_bool(options.get("help"), default=default),
+            completion=parse_bool(options.get("completion"), default=default),
+        )
         if style == "terminal":
             html = terminal_html(command, terminal_width)
             placeholder = self.parser.md.htmlStash.store(html)

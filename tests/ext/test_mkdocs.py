@@ -41,9 +41,21 @@ def test_native():
     assert "<h2>foo</h2>" in result
     assert "<strong>Arguments</strong>" in result
     assert "<code>bar BAR</code>" in result
+    assert "asdf" in result
+    assert "Help" not in result
+    assert "--help" not in result
+    assert "--completion" not in result
+
+
+def test_native_help_and_completion():
+    result = render(directive(style="native", help="true", completion="true"))
     assert "<strong>Help</strong>" in result
     assert "<code>--help</code>: Show this message and exit." in result
-    assert "asdf" in result
+    assert "--completion" in result
+
+    result = render(directive(style="native", completion="true"))
+    assert "--completion" in result
+    assert "--help" not in result
 
 
 def test_native_default():

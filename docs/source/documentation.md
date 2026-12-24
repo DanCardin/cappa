@@ -18,6 +18,12 @@ share the same two styles and options.
   look identical to the line-wrapping in the terminal. Set to e.g. 80 to render at
   a fixed width.
 
+- help / completion: Whether to include the `-h/--help` and `--completion`
+  arguments. Defaults to true for the "terminal" style, which mirrors the real
+  `--help` output, and false for the "native" style, where repeating them under
+  every command is just noise. Set like `:help: true` (Sphinx) or `help: true`
+  (MkDocs) to include them, or `false` to omit them.
+
 - heading-level (MkDocs only): The markdown heading level (1-6) of the CLI's own
   heading, for the "native" style. Defaults to 2. Subcommands nest one level
   below. Set it to one deeper than the heading the block sits under, like 3.

@@ -13,6 +13,8 @@ from cappa.ext._render import (
     arg_names,
     collect_command,
     description,
+    include_by_default,
+    parse_bool,
     terminal_html,
 )
 
@@ -43,6 +45,8 @@ class CappaDirective(Directive):
     option_spec: ClassVar[dict[str, Any] | None] = {
         "style": directives.unchanged,
         "terminal-width": directives.unchanged,
+        "help": directives.unchanged,
+        "completion": directives.unchanged,
     }
 
     def run(self) -> Sequence[nodes.Node]:
@@ -50,7 +54,12 @@ class CappaDirective(Directive):
         style = self.options.get("style", "terminal")
         terminal_width = int(self.options.get("terminal-width", "0"))
 
-        command: FinalCommand[Any] = collect_command(path)
+        default = include_by_default(style)
+        command: FinalCommand[Any] = collect_command(
+            path,
+            help=parse_bool(self.options.get("help"), default=default),
+            completion=parse_bool(self.options.get("completion"), default=default),
+        )
         if style == "terminal":
             return render_to_terminal(command, terminal_width)
 

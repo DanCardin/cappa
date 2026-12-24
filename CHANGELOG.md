@@ -5,6 +5,7 @@
 ### 0.35.0
 - feat: Add `--completion install` to write shell completion source to the shell's standard per-user location.
 - feat: Expose a mkdocs extension alongside the docutils one.
+- feat: The docs generator extensions accept `help`/`completion` options (default true), to omit from generated help.
 - fix: Write `--completion generate`/`complete` output verbatim, rather than through rich markup/wrapping, which corrupted the zsh script and long completion descriptions.
 - fix: The generated fish completion script offered each option's description as the candidate, instead of the option itself.
 - fix: Subcommand name completions now include each subcommand's help text.

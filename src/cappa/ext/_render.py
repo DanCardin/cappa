@@ -20,11 +20,30 @@ FONT_FAMILY = (
 )
 
 
-def collect_command(path: str) -> cappa.FinalCommand[Any]:
+def parse_bool(value: str | None, *, default: bool) -> bool:
+    if value is None:
+        return default
+    if value.lower() not in ("true", "false"):
+        raise ValueError(f"Expected 'true' or 'false', got {value!r}")
+    return value.lower() == "true"
+
+
+def include_by_default(style: str) -> bool:
+    """Return whether the style includes the help/completion arguments, absent an explicit option.
+
+    The `terminal` style mirrors the real `--help` output, so it does. The `native` style is a
+    reference listing, where repeating them for every command is noise.
+    """
+    return style == "terminal"
+
+
+def collect_command(
+    path: str, *, help: bool = True, completion: bool = True
+) -> cappa.FinalCommand[Any]:
     """Import the object at the `module.path.Object` path, and collect it into a command."""
     module_path, item_name = path.rsplit(".", 1)
     module = importlib.import_module(module_path)
-    return cappa.collect(getattr(module, item_name))
+    return cappa.collect(getattr(module, item_name), help=help, completion=completion)
 
 
 def terminal_html(command: cappa.FinalCommand[Any], terminal_width: int) -> str:

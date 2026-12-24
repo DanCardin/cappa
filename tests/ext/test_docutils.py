@@ -30,7 +30,13 @@ class Subcommand:
     subcmd: cappa.Subcommands[Bar | Foo]
 
 
-def create_directive(*, style: str, cls_name: str = "Foo", terminal_width: int = 0):
+def create_directive(
+    *,
+    style: str,
+    cls_name: str = "Foo",
+    terminal_width: int = 0,
+    **options: str,
+):
     with patch("docutils.parsers.rst.states.Body.build_table"):
         state = Body(RSTStateMachine([], ""))
 
@@ -38,7 +44,7 @@ def create_directive(*, style: str, cls_name: str = "Foo", terminal_width: int =
     return CappaDirective(
         "cappa",
         [f"tests.ext.test_docutils.{cls_name}"],
-        {"style": style, "terminal-width": terminal_width},
+        {"style": style, "terminal-width": terminal_width, **options},
         [],  # type: ignore
         0,
         0,
@@ -70,6 +76,11 @@ def test_terminal():
     assert "asdf" in result
 
 
+def test_terminal_help_opt_out():
+    result = render(create_directive(style="terminal", help="false").run())
+    assert "Show this message and exit." not in result
+
+
 def test_native():
     directive = create_directive(style="native")
     nodes = directive.run()
@@ -77,12 +88,30 @@ def test_native():
     assert "<h1>foo</h1>" in result
     assert '<span class="section-subtitle">Arguments</span>' in result
     assert '<tt class="first docutils literal">bar BAR</tt>' in result
+    assert "asdf" in result
+    assert "Help" not in result
+    assert "--help" not in result
+    assert "--completion" not in result
+
+
+def test_native_help_and_completion():
+    directive = create_directive(style="native", help="true", completion="true")
+    result = render(directive.run())
     assert '<span class="section-subtitle">Help</span>' in result
     assert (
         '<span class="pre">--help</span></tt><span>: Show this message and exit.</span>'
         in result
     )
-    assert "asdf" in result
+    assert "--completion" in result
+
+    result = render(create_directive(style="native", completion="true").run())
+    assert "--completion" in result
+    assert "--help" not in result
+
+
+def test_invalid_bool():
+    with pytest.raises(ValueError, match="Expected 'true' or 'false'"):
+        create_directive(style="native", help="yes").run()
 
 
 def test_has_help_desc():
