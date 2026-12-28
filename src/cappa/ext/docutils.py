@@ -1,21 +1,22 @@
 from __future__ import annotations
 
-import importlib
 import importlib.util
-import io
 import logging
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, ClassVar
 
-from rich.console import Console
-
 import cappa
 from cappa.command import FinalCommand
-from cappa.default import Default
-from cappa.help import ArgGroup, HelpFormatter
-from cappa.output import Displayable
-from cappa.themes import default_theme
-from cappa.type_view import Empty
+from cappa.ext._render import (
+    Group,
+    arg_default,
+    arg_names,
+    collect_command,
+    description,
+    include_by_default,
+    parse_bool,
+    terminal_html,
+)
 
 try:
     importlib.util.find_spec("docutils")
@@ -32,10 +33,6 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-FONT_FAMILY = (
-    """font-family:Menlo,"DejaVu Sans Mono",consolas,"Courier New",monospace"""
-)
-
 
 def setup(app: Sphinx) -> dict[str, Any]:  # pragma: no cover
     app.add_directive("cappa", CappaDirective)
@@ -48,6 +45,8 @@ class CappaDirective(Directive):
     option_spec: ClassVar[dict[str, Any] | None] = {
         "style": directives.unchanged,
         "terminal-width": directives.unchanged,
+        "help": directives.unchanged,
+        "completion": directives.unchanged,
     }
 
     def run(self) -> Sequence[nodes.Node]:
@@ -55,12 +54,12 @@ class CappaDirective(Directive):
         style = self.options.get("style", "terminal")
         terminal_width = int(self.options.get("terminal-width", "0"))
 
-        module_path, item_name = path.rsplit(".", 1)
-
-        module = importlib.import_module(module_path)
-        item = getattr(module, item_name)
-
-        command: FinalCommand[Any] = cappa.collect(item)
+        default = include_by_default(style)
+        command: FinalCommand[Any] = collect_command(
+            path,
+            help=parse_bool(self.options.get("help"), default=default),
+            completion=parse_bool(self.options.get("completion"), default=default),
+        )
         if style == "terminal":
             return render_to_terminal(command, terminal_width)
 
@@ -71,28 +70,7 @@ class CappaDirective(Directive):
 
 
 def render_to_terminal(command: cappa.FinalCommand[Any], terminal_width: int):
-    raw_help: list[Displayable] = HelpFormatter.default.long(
-        command, command.real_name()
-    )
-
-    line_wrap = ""
-    if terminal_width == 0:
-        line_wrap = "white-space: pre-wrap;"
-        terminal_width = 99999
-
-    console = Console(
-        record=True,
-        theme=default_theme,
-        file=io.StringIO(),
-        soft_wrap=True,
-        width=terminal_width,
-    )
-    console.print(*raw_help)
-
-    style = " ".join([line_wrap, FONT_FAMILY])
-
-    code_format = f'<pre style="{style}"><code>{{code}}</code></pre>'
-    html = console.export_html(inline_styles=True, code_format=code_format)
+    html = terminal_html(command, terminal_width)
     return [nodes.raw(text=html, format="html")]
 
 
@@ -105,50 +83,24 @@ def render_to_docutils(command: cappa.FinalCommand[Any], document: nodes.documen
     command_content = nodes.paragraph()
     section += command_content
 
-    description: list[str] = []
-    if command.help:
-        description.append(command.help)
-    if command.description:
-        description.append(command.description)
+    section += nodes.paragraph(text=description(command))
 
-    section += nodes.paragraph(text="\n\n".join(description))
-
-    for group in ArgGroup.collect(command):
-        # Collect all Args and Subcommands from field_groups
-        command_options: list[cappa.FinalArg[Any]] = []
-        command_subcommands: list[cappa.FinalSubcommand] = []
-        for field_group in group.field_groups:
-            if field_group.args:
-                command_options.extend(field_group.args)
-            else:
-                assert field_group.subcommand
-                command_subcommands.append(field_group.subcommand)
-
-        if command_options:
+    for group in Group.collect(command):
+        if group.options:
             section += nodes.subtitle(text=group.name)
 
             option = nodes.bullet_list()
             section += option
 
-            for arg in command_options:
+            for arg in group.options:
                 option_content = nodes.list_item()
                 option += option_content
 
-                names = arg.names()
-                if names:
-                    for name in names:
-                        option_content += nodes.literal(text=name)
-                else:
-                    name = arg.field_name
-                    value_name = arg.value_name
-
-                    name += f" {value_name.upper()}"
+                for name in arg_names(arg):
                     option_content += nodes.literal(text=name)
 
-                assert isinstance(arg.default, Default)
-                if arg.default.default not in (Empty, None):
-                    default = str(arg.default)
-
+                default = arg_default(arg)
+                if default is not None:
                     option_content += nodes.inline(text=" (")
                     option_content += nodes.literal(text=default)
                     option_content += nodes.inline(text=")")
@@ -156,9 +108,8 @@ def render_to_docutils(command: cappa.FinalCommand[Any], document: nodes.documen
                 if arg.help:
                     option_content += nodes.inline(text=f": {arg.help}")
 
-        if command_subcommands:
-            for subcmd in command_subcommands:
-                for o in subcmd.options.values():
-                    section += render_to_docutils(o, document)
+        for subcmd in group.subcommands:
+            for o in subcmd.options.values():
+                section += render_to_docutils(o, document)
 
     return [section]
