@@ -328,7 +328,7 @@ class ArgCollection:
 
             option = options.get(option_name)
             if option:
-                result.append(RawOption(option_name, value=arg.value))
+                result.append(RawOption(option_name))
                 partial_arg = ""
 
                 # An option which requires consuming further arguments should consume
@@ -341,6 +341,9 @@ class ArgCollection:
             # i.e. -p, where -p is not a real short option. It will get skipped above.
             option = RawOption(arg.name, value=arg.value)
             return option.to_negative_number() or option
+
+        # An explicit `=value` belongs to the last option of the sequence.
+        cast(RawOption, result[-1]).value = arg.value
 
         if partial_arg:
             result.append(RawArg(partial_arg))
@@ -708,6 +711,14 @@ def consume_arg(
     expected_count = normalized_num_args.n
     if ArgAction.is_non_value_consuming(arg.action):
         expected_count = 0
+
+        if option and option.value is not None and not parse_state.provide_completions:
+            raise BadArgumentError(
+                f"Option '{arg.value_name}' does not take a value, got '{option.value}'",
+                value=option.value,
+                command=parse_state.current_command,
+                arg=arg,
+            )
 
     values = list(iter_arg_values(arg, context, parse_state, expected_count, option))
 
