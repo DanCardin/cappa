@@ -299,7 +299,7 @@ requires-dist = [
     { name = "docstring-parser", marker = "python_full_version >= '3.14' and extra == 'docstring'", specifier = ">=0.17" },
     { name = "docstring-parser", marker = "extra == 'docstring'", specifier = ">=0.15" },
     { name = "rich", specifier = ">=12.1.0" },
-    { name = "type-lens", specifier = ">=0.2.5" },
+    { name = "type-lens", specifier = ">=0.2.6" },
     { name = "typing-extensions", specifier = ">=4.10.0" },
     { name = "typing-extensions", marker = "python_full_version >= '3.13'", specifier = ">=4.12.0" },
     { name = "typing-extensions", marker = "python_full_version >= '3.15'", specifier = ">=4.16.0" },

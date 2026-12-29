@@ -11,6 +11,7 @@
 - fix: Subcommand name completions now include each subcommand's help text.
 - fix: Keep factory-created method subcommands isolated from eachother.
 - fix: generic type origin when parse is explicitly supplied.
+- fix: Parse `NewType` annotations as the type they wrap.
 - chore!: Drop support for python 3.8 and 3.9.
 - chore!: `Arg`, `Subcommand` and the other option-bag dataclasses are now keyword-only.
 - chore!: Remove code paths relating to support for unsupported python versions.

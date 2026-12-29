@@ -17,7 +17,7 @@ dependencies = [
     "typing-extensions >= 4.10.0",
     "typing-extensions >= 4.12.0; python_version >= '3.13'",
     "typing-extensions >= 4.16.0; python_version >= '3.15'",
-    "type-lens >= 0.2.5",
+    "type-lens >= 0.2.6",
 ]
 
 [project.optional-dependencies]
@@ -58,13 +58,7 @@ docs = [
     "sphinx-toolbox >= 3.9.0",
 ]
 
-bench = [
-    "click >= 8.0",
-    "rich-click >= 1.8",
-    "rich-argparse >= 1.5",
-    "typer >= 0.9.0",
-    "cyclopts >= 3.0",
-]
+bench = ["click >= 8.0", "rich-click >= 1.8", "rich-argparse >= 1.5", "typer >= 0.9.0", "cyclopts >= 3.0"]
 
 [tool.ruff]
 target-version = "py310"

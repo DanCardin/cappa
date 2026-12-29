@@ -11,6 +11,7 @@ from typing import (
     Any,
     BinaryIO,
     Final,
+    NewType,
     TextIO,
     cast,
     get_origin,
@@ -92,6 +93,10 @@ def parse_value(typ: MaybeTypeView[T]) -> Parser[T]:
 
     if type_view.is_type_alias:
         return parse_value(type_view.strip_type_alias())
+
+    if isinstance(type_view.annotation, NewType):
+        supertype: Any = type_view.annotation.__supertype__
+        return parse_value(TypeView(supertype, metadata=type_view.metadata))
 
     if type_view.is_literal:
         return parse_literal(type_view)
