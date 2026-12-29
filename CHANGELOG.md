@@ -13,6 +13,7 @@
 - chore: Add python 3.15 support (requires `typing-extensions >= 4.16.0` there).
 - fix: Keep factory-created method subcommands isolated from eachother.
 - fix: generic type origin when parse is explicitly supplied.
+- fix: Parse `NewType` annotations as the type they wrap.
 - perf: Avoid expensive --help operations.
 - perf: Lazily import rich.
 - perf: cache docstring collection and CallableView per command class
