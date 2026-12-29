@@ -159,10 +159,10 @@ The set of available objects to inject include:
 - [Command](cappa.Command): The command currently being parsed (a relevant piece
   of context when using subcommands)
 - [Arg](cappa.Arg): The argument being parsed.
-- [Value](cappa.parser.Value): The raw input value parsed in the context of the
+- [Value](cappa.Value): The raw input value parsed in the context of the
   argument. Depending on other settings, this may be a list (when num_args > 1),
   or a raw value otherwise.
-- [RawOption](cappa.parser.RawOption): In the event the value in question
+- [RawOption](cappa.RawOption): In the event the value in question
   corresponds to an option value, the representation of that option from the
   original input.
 
@@ -173,7 +173,6 @@ bit of parser state is missing and could be useful to you, please raise an issue
 For example:
 
 ```python
-from cappa.parser import Value
 
 def example1():
     return 'foo!'
@@ -181,7 +180,7 @@ def example1():
 def example2(arg: Arg):
     return 'foo!'
 
-def example3(value: Value):
+def example3(value: cappa.Value):
     return value.value[1:]
 
 

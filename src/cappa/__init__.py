@@ -19,7 +19,7 @@ from cappa.arg import Arg, ArgAction, FinalArg, Group, NumArgs
 from cappa.destructure import Destructured
 
 # isort: split
-from cappa.parser import backend
+from cappa.parser import RawOption, Value, backend
 
 if TYPE_CHECKING:
     from cappa import argparse as argparse
@@ -73,11 +73,13 @@ __all__ = [
     "NumArgs",
     "Output",
     "Prompt",
+    "RawOption",
     "Registry",
     "Self",
     "State",
     "Subcommand",
     "Subcommands",
+    "Value",
     "ValueFrom",
     "argparse",
     "backend",
