@@ -316,6 +316,7 @@ class ArgCollection:
             return arg
 
         result: list[RawOption | RawArg] = []
+        takes_attached_value = False
 
         prefix = arg.name[0]
         partial_arg = ""
@@ -335,6 +336,7 @@ class ArgCollection:
                 # the rest of the concatenated character sequence as its value.
                 if option.num_args.n:
                     partial_arg = remaining_arg
+                    takes_attached_value = True
                     break
 
         if not result:
@@ -342,8 +344,12 @@ class ArgCollection:
             option = RawOption(arg.name, value=arg.value)
             return option.to_negative_number() or option
 
-        # An explicit `=value` belongs to the last option of the sequence.
-        cast(RawOption, result[-1]).value = arg.value
+        if takes_attached_value and partial_arg and arg.value is not None:
+            # The `=` was already split off, but belongs to the attached value (`-Dkey=value`).
+            partial_arg = f"{partial_arg}={arg.value}"
+        else:
+            # An explicit `=value` belongs to the last option of the sequence.
+            cast(RawOption, result[-1]).value = arg.value
 
         if partial_arg:
             result.append(RawArg(partial_arg))
