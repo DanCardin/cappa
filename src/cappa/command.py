@@ -156,7 +156,7 @@ class Command(Generic[T]):
     def get(
         cls,
         obj: CappaCapable[T],
-        registry: Registry,
+        registry: Registry = default_registry,
         help_formatter: HelpFormattable | None = None,
     ) -> Command[T]:
         help_formatter = help_formatter or HelpFormatter.default
@@ -188,7 +188,7 @@ class Command(Generic[T]):
 
     def collect(
         self,
-        registry: Registry,
+        registry: Registry = default_registry,
         propagated_arguments: list[FinalArg[Any]] | None = None,
         state: State[Any] | None = None,
     ) -> FinalCommand[T]:

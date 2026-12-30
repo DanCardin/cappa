@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import functools
-from typing import Any
+from dataclasses import dataclass
+from typing import Annotated, Any
 
 import pytest
 
@@ -171,3 +172,52 @@ def test_wrapped_methods_are_collected(backend: Backend, registry: cappa.Registr
         assert isinstance(
             cappa.parse(Root, argv=argv, backend=backend, registry=registry), Root
         )
+
+
+@dataclass
+class PassThroughInner:
+    color: Annotated[str, cappa.Arg(long=True)]
+
+
+@dataclass
+class PassThroughSub:
+    pass
+
+
+@dataclass
+class PassThroughRoot:
+    inner: Annotated[PassThroughInner, cappa.Arg(destructure=True)]
+    sub: cappa.Subcommands[PassThroughSub]
+
+
+class SpyRegistry(cappa.Registry):
+    """Records every lookup so tests can prove nothing bypassed it."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.gets: list[Any] = []
+
+    def get(self, obj: Any) -> Any:
+        self.gets.append(obj)
+        return super().get(obj)
+
+
+def test_command_get_and_collect_default_to_default_registry():
+    @cappa.command
+    class Root:
+        @cappa.command(help="Registered in default")
+        def action(self) -> None:
+            pass
+
+    assert Root in cappa.default_registry
+    command: FinalCommand[Any] = cappa.Command.get(Root).collect()  # pyright: ignore
+    assert command.subcommand is not None
+    assert command.subcommand.options["action"].help == "Registered in default"
+
+
+def test_command_get_and_collect_pass_explicit_registry_through():
+    spy = SpyRegistry()
+    cappa.Command.get(PassThroughRoot, registry=spy).collect(registry=spy)  # pyright: ignore
+
+    # Root, the destructured Inner, and the subcommand Sub all resolved via `spy`.
+    assert {PassThroughRoot, PassThroughInner, PassThroughSub} <= set(spy.gets)
