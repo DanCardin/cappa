@@ -12,6 +12,7 @@
 - fix: Keep factory-created method subcommands isolated from eachother.
 - fix: generic type origin when parse is explicitly supplied.
 - fix: Parse `NewType` annotations as the type they wrap.
+- fix: Parse `frozenset[...]`, `Sequence[...]` and the other abstract collections as collections of the annotated type.
 - fix: An explicit value given to an option which takes none (e.x. `--debug=false`) is now an error, rather than being silently ignored.
 - fix: An explicit empty value (e.x. `--name=`) is now used as the option's value, rather than consuming the next argument.
 - fix: Accept negative numbers in scientific notation (e.x. `-1e-3`) as argument and option values.

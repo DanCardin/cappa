@@ -82,7 +82,7 @@ Annotations like `list[...]`, `set[...]`, `tuple[...]`, etc are what we call
   `tuple[int, int]`, `tuple[int, int, int]`, etc), `length_bound` corresponds to
   the indicated length of the sequence.
 
-  For "unbounded" length sequences (i.e. list, set, and unbounded tuples:
+  For "unbounded" length sequences (i.e. list, set, frozenset, and unbounded tuples:
   `tuple[int, ...]`), `length_bound=-1`, i.e. the argument will consume an
   unbounded number of positional arguments (`prog foo bar baz ...`).
 
@@ -238,9 +238,13 @@ Supplying `foo bar` as the input value should produce `("foo", "bar")`, whereas
 
 ### List/Tuple/Set
 
-`list[...]`, `tuple[...]`, `set[...]` all will coerce the parsed sequences of
-values into their corresponding type. The inner type will be mapped for each
-item in the sequence.
+`list[...]`, `tuple[...]`, `set[...]`, `frozenset[...]` all will coerce the
+parsed sequences of values into their corresponding type. The inner type will be
+mapped for each item in the sequence.
+
+Abstract types from `collections.abc` are parsed as the concrete type which
+implements them: `Sequence[...]`, `MutableSequence[...]`, `Collection[...]` and
+`Iterable[...]` as a `list`, `Set[...]` and `MutableSet[...]` as a `set`.
 
 ### `typing.BinaryIO`/`typing.TextIO`
 

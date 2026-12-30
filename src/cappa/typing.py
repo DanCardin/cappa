@@ -2,8 +2,18 @@ from __future__ import annotations
 
 import enum
 import sys
+import types
+from collections.abc import (
+    Collection,
+    Iterable,
+    Mapping,
+    MutableSequence,
+    MutableSet,
+    Sequence,
+    Set,
+)
 from dataclasses import dataclass
-from typing import Any, Protocol, TypeVar
+from typing import Any, Final, Protocol, TypeVar
 
 from typing_extensions import assert_never
 
@@ -32,6 +42,7 @@ __all__ = [
     "T",
     "assert_never",
     "assert_type",
+    "collection_type",
     "detect_choices",
     "find_annotations",
     "lazy_isinstance",
@@ -39,6 +50,17 @@ __all__ = [
 
 
 T = TypeVar("T")
+
+abstract_collections: Final[Mapping[Any, type[Any]]] = types.MappingProxyType(
+    {
+        Collection: list,
+        Iterable: list,
+        MutableSequence: list,
+        Sequence: list,
+        MutableSet: set,
+        Set: set,
+    }
+)
 
 
 def lazy_isinstance(obj: object, qualified_name: str) -> bool:
@@ -69,6 +91,20 @@ def assert_type(value: Any, typ: type[T]) -> T:
     return value
 
 
+def collection_type(type_view: TypeView[Any]) -> type[Any] | None:
+    """Return the concrete collection which the given annotation is parsed into, if any.
+
+    Abstract annotations like `Sequence[int]` are parsed into the type which implements them.
+    """
+    if type_view.args and type_view.origin in abstract_collections:
+        return abstract_collections[type_view.origin]
+
+    for typ in (list, set, frozenset, tuple):
+        if type_view.is_subclass_of(typ):
+            return typ
+    return None
+
+
 def detect_choices(type_view: TypeView[Any]) -> list[str] | None:
     if type_view.is_optional:
         type_view = type_view.strip_optional()
@@ -76,7 +112,10 @@ def detect_choices(type_view: TypeView[Any]) -> list[str] | None:
     if type_view.is_subclass_of(enum.Enum):
         return [v.value for v in type_view.annotation]
 
-    if type_view.is_subclass_of((list, set)) or type_view.is_variadic_tuple:
+    if (
+        collection_type(type_view) in {list, set, frozenset}
+        or type_view.is_variadic_tuple
+    ):
         type_view = type_view.inner_types[0]
 
     if type_view.is_union:

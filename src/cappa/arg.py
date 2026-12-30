@@ -37,6 +37,7 @@ from cappa.typing import (
     Doc,
     DocType,
     T,
+    collection_type,
     detect_choices,
     find_annotations,
 )
@@ -215,17 +216,17 @@ class NumArgs:
             return cls(n=len(type_view.args))
 
         is_positional = arg is None or (not arg.short and not long)
-        is_sequence = type_view.is_variadic_tuple or type_view.is_subclass_of(
-            (
-                list,
-                set,
-            )
-        )
+        collection = collection_type(type_view)
+        is_sequence = type_view.is_variadic_tuple or collection in {
+            list,
+            set,
+            frozenset,
+        }
         if is_positional and is_sequence:
             return cls.unbounded()
 
         # Options whose outer type is a sequence derive count from the inner type.
-        if type_view.is_subclass_of((list, set, tuple)):
+        if collection:
             inner = cls.infer(type_view.inner_types[0], field_name)
             return cls(n=inner.n)
 
@@ -719,7 +720,7 @@ def verify_type_compatibility(
 
     if type_view.is_union:
         all_same_arity = {
-            ta.is_subclass_of((list, tuple, set))
+            collection_type(ta) is not None
             for ta in type_view.strip_optional().inner_types
         }
         if len(all_same_arity) > 1:
@@ -731,7 +732,7 @@ def verify_type_compatibility(
             )
         return
 
-    if type_view.is_subclass_of((list, tuple, set)):
+    if collection_type(type_view):
         if num_args.n in {0, 1} and action not in {ArgAction.append, None}:
             raise ValueError(
                 f"On field '{field_name}', apparent mismatch of annotated type with `Arg` options. "
@@ -922,7 +923,8 @@ def infer_action(
     ):
         return ArgAction.set
 
-    if type_view.is_subtype_of((list, set)):
+    variants = type_view.inner_types if type_view.is_union else (type_view,)
+    if all(collection_type(v) in {list, set, frozenset} for v in variants):
         return ArgAction.append
 
     if type_view.is_variadic_tuple:
