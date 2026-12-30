@@ -563,7 +563,7 @@ def iter_arg_values(
 ) -> Iterable[str]:
     """Collect argument values from the parse state."""
     # If option has explicit value (e.g., --opt=val), yield it and stop
-    if option and option.value:
+    if option and option.value is not None:
         yield option.value
         return
 
@@ -601,7 +601,7 @@ def arg_bypasses_action(
     """
     is_positional = not option
 
-    is_option_collecting_values = option and not option.value
+    is_option_collecting_values = option and option.value is None
 
     is_single_value = expected_count == 1
     is_fixed_count = expected_count > 0
