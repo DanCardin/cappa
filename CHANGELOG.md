@@ -12,6 +12,7 @@
 - fix: Keep factory-created method subcommands isolated from eachother.
 - fix: generic type origin when parse is explicitly supplied.
 - fix: Parse `NewType` annotations as the type they wrap.
+- fix: An explicit value given to an option which takes none (e.x. `--debug=false`) is now an error, rather than being silently ignored.
 - chore!: Drop support for python 3.8 and 3.9.
 - chore!: `Arg`, `Subcommand` and the other option-bag dataclasses are now keyword-only.
 - chore!: Remove code paths relating to support for unsupported python versions.
