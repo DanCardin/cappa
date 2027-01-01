@@ -26,7 +26,7 @@ from cappa.output import Exit, HelpExit, Output, RawExit
 from cappa.subcommand import FinalSubcommand
 from cappa.typing import T
 
-negative_number = re.compile(r"^-\d+$|^-\d*\.\d+$")
+negative_number = re.compile(r"^-(\d+|\d*\.\d+)([eE][+-]?\d+)?$")
 
 
 class BadArgumentError(RuntimeError):
