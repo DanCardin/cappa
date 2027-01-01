@@ -104,14 +104,14 @@ def parse_value(typ: MaybeTypeView[T]) -> Parser[T]:
     if type_view.is_union:
         return parse_union(type_view)
 
+    if type_view.is_subclass_of(enum.Enum):
+        return parse_enum(type_view)
+
     if type_view.is_subclass_of((str, bool, int, float)):
         return type_view.annotation
 
     if type_view.is_none_type:
         return parse_none  # type: ignore
-
-    if type_view.is_subclass_of(enum.Enum):
-        return parse_enum(type_view)
 
     if type_view.is_subclass_of(datetime):
         return datetime.fromisoformat  # type: ignore
@@ -184,6 +184,10 @@ def parse_enum(typ: MaybeTypeView[T]):
         try:
             return type_view.annotation(value)
         except ValueError:
+            # CLI choices are displayed as strings, even for non-string values.
+            for member in type_view.annotation:
+                if str(member.value) == value:
+                    return member
             raise choices_error(choices, value)
 
     return enum_mapper
