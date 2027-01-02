@@ -51,5 +51,6 @@ their own parser.
 .. autoapifunction:: cappa.parse.parse_literal
 .. autoapifunction:: cappa.parse.parse_none
 .. autoapifunction:: cappa.parse.parse_set
+.. autoapifunction:: cappa.parse.parse_frozenset
 .. autoapifunction:: cappa.parse.parse_union
 ```

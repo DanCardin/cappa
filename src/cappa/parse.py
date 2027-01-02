@@ -21,9 +21,10 @@ from cappa.file_io import FileMode
 from cappa.output import Exit
 from cappa.state import S, State
 from cappa.type_view import TypeView
-from cappa.typing import T
+from cappa.typing import T, collection_type
 
 __all__ = [
+    "parse_frozenset",
     "parse_list",
     "parse_literal",
     "parse_set",
@@ -122,13 +123,17 @@ def parse_value(typ: MaybeTypeView[T]) -> Parser[T]:
     if type_view.is_subclass_of(time):
         return time.fromisoformat  # type: ignore
 
-    if type_view.is_subclass_of(list):
+    collection = collection_type(type_view)
+    if collection is list:
         return parse_list(type_view)  # type: ignore
 
-    if type_view.is_subclass_of(set):
+    if collection is set:
         return parse_set(type_view)  # type: ignore
 
-    if type_view.is_subclass_of(tuple):
+    if collection is frozenset:
+        return parse_frozenset(type_view)  # type: ignore
+
+    if collection is tuple:
         return parse_tuple(type_view)  # type: ignore
 
     if type_view.is_subclass_of((TextIO, BinaryIO)):
@@ -213,6 +218,17 @@ def parse_set(typ: MaybeTypeView[list[T]]) -> Parser[set[T]]:
         return {inner_mapper(v) for v in value}
 
     return set_mapper
+
+
+def parse_frozenset(typ: MaybeTypeView[frozenset[T]]) -> Parser[frozenset[T]]:
+    """Create a value parser for a frozenset of given type `of_type`."""
+    type_view = _as_type_view(typ)
+    inner_mapper: Parser[T] = parse_value(type_view.inner_types[0])
+
+    def frozenset_mapper(value: list[Any]) -> frozenset[T]:
+        return frozenset(inner_mapper(v) for v in value)
+
+    return frozenset_mapper
 
 
 def parse_tuple(typ: MaybeTypeView[T]) -> Parser[tuple[T]]:
