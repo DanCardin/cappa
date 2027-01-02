@@ -222,10 +222,11 @@ def parse_set(typ: MaybeTypeView[list[T]]) -> Parser[set[T]]:
 
 def parse_frozenset(typ: MaybeTypeView[frozenset[T]]) -> Parser[frozenset[T]]:
     """Create a value parser for a frozenset of given type `of_type`."""
-    set_mapper: Parser[set[T]] = parse_set(typ)  # type: ignore
+    type_view = _as_type_view(typ)
+    inner_mapper: Parser[T] = parse_value(type_view.inner_types[0])
 
     def frozenset_mapper(value: list[Any]) -> frozenset[T]:
-        return frozenset(set_mapper(value))
+        return frozenset(inner_mapper(v) for v in value)
 
     return frozenset_mapper
 

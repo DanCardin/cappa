@@ -218,6 +218,9 @@ The unioned types are sorted and processed in descending order from:
 This specific order order is given to prioritize types which are less likely to
 succeed parsing when given incorrect input.
 
+Variants of equal priority are tried in declaration order, and the first to
+parse successfully is used.
+
 `bool` and `str` are notable in that will always "succeed" (in that given any
 input they will produce an output) and not fail. As such it **may** not make
 much sense to union those types together without an explicit `parse`.
